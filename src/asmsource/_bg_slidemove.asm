@@ -10,6 +10,7 @@
 	extern PM_FootstepEvent
 	extern Jump_ClearState
 	extern Jump_IsPlayerAboveMax
+	extern PM_NudgeOffPlane ; ANVIL: nudges off a plane hit again, in place of velocity += normal.
 	extern Jump_ClampVelocity
 	extern Jump_GetStepHeight
 	extern playerMaxs
@@ -228,18 +229,14 @@ PM_SlideMove_100:
 	mov [esp+0x4], eax
 	mov [esp], edx
 	call PM_ClipVelocity
-	movss xmm0, dword [ebp-0xb0]
-	mov ecx, [ebp-0x14c]
-	addss xmm0, [ecx]
-	movss [ecx], xmm0
-	movss xmm0, dword [ebp-0xac]
-	mov ebx, [ebp-0x13c]
-	addss xmm0, [ebx]
-	movss [ecx+0x4], xmm0
-	movss xmm0, dword [ebp-0xa8]
-	mov eax, [ebp-0x138]
-	addss xmm0, [eax]
-	movss [ecx+0x8], xmm0
+	mov eax, [ebp-0x154] ; ANVIL: PM_NudgeOffPlane(ps, trace.normal, pml->frametime). The loop's top reloads every register.
+	mov eax, [eax+0x24] ; ANVIL
+	mov [esp+0x8], eax ; ANVIL
+	lea eax, [ebp-0xb0] ; ANVIL
+	mov [esp+0x4], eax ; ANVIL
+	mov eax, [ebp-0x140] ; ANVIL
+	mov [esp], eax ; ANVIL
+	call PM_NudgeOffPlane ; ANVIL
 PM_SlideMove_240:
 	add dword [ebp-0x148], 0x1
 	cmp dword [ebp-0x148], 0x4

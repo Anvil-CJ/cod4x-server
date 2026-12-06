@@ -73,6 +73,7 @@ enum PluginEvents{
     PLUGINS_ONSPECTATORHUD, // ANVIL: fired by HudElem_UpdateSpectator, so a plugin can give a following spectator their own archived hudelems.
     PLUGINS_ONPUSHEDOUTOFSOLID, // ANVIL: fired by PM_GroundTrace, so a plugin can tell elevators.
     PLUGINS_ONROCKETPUSH, // ANVIL: fired by Weapon_RocketLauncher_Fire, so a plugin can choose the direction of the shooter's push.
+    PLUGINS_ONPLANENUDGE, // ANVIL: fired by PM_NudgeOffPlane, so a plugin can choose the float steps of the nudge for one player, 0 for stock's.
     PLUGINS_ITEMCOUNT
 
 };

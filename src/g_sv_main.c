@@ -817,6 +817,51 @@ void __cdecl PM_OnPushedOutOfSolid(playerState_t *ps, float originZBefore)
   PHandler_Event(PLUGINS_ONPUSHEDOUTOFSOLID, ps->clientNum, &liftUnits);
 }
 
+// ANVIL: PM_SlideMove calls it in place of velocity += normal when a move hits a plane it already hit. Far from the map's center that 1 ups nudge moves the player less than the rounding of the collision code's plane distances, and they stop dead in the air. So the nudge grows to move them PLANE_NUDGE_STEPS float steps of their largest coordinate per frame. Per frame, not per time left in it: the velocity keeps the nudge, so it stays small.
+#define PLANE_NUDGE_STEPS 4
+#define PLANE_NUDGE_MAX_STEPS 8
+void __cdecl PM_NudgeOffPlane(playerState_t *ps, const float *normal, float frameTime)
+{
+  float nudge = 1.0f;
+  float largest = fabsf(ps->origin[0]);
+  if ( fabsf(ps->origin[1]) > largest )
+  {
+    largest = fabsf(ps->origin[1]);
+  }
+  if ( fabsf(ps->origin[2]) > largest )
+  {
+    largest = fabsf(ps->origin[2]);
+  }
+  if ( frameTime > 0.0f && largest > 0.0f && isfinite(largest) )
+  {
+    // A float in [2^(e-1), 2^e) is a multiple of 2^(e-24).
+    int exponent;
+    int steps = PLANE_NUDGE_STEPS;
+    float move;
+    frexpf(largest, &exponent);
+    if ( ldexpf((float)PLANE_NUDGE_MAX_STEPS, exponent - 24) > frameTime )
+    {
+      PHandler_Event(PLUGINS_ONPLANENUDGE, ps->clientNum, &steps);
+      if ( steps < 0 )
+      {
+        steps = 0;
+      }
+      if ( steps > PLANE_NUDGE_MAX_STEPS )
+      {
+        steps = PLANE_NUDGE_MAX_STEPS;
+      }
+      move = ldexpf((float)steps, exponent - 24);
+      if ( move > frameTime )
+      {
+        nudge = move / frameTime;
+      }
+    }
+  }
+  ps->velocity[0] += normal[0] * nudge;
+  ps->velocity[1] += normal[1] * nudge;
+  ps->velocity[2] += normal[2] * nudge;
+}
+
 // ANVIL: Weapon_RocketLauncher_Fire calls it in place of its push, so a plugin can choose the push's direction. The math is stock's: velocity += direction * -64, in single precision.
 void __cdecl G_PushRocketShooter(gentity_t *ent, const float *gunForward)
 {
