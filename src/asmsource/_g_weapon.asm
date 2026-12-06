@@ -51,6 +51,7 @@
 	extern cosf
 	extern sinf
 	extern G_FireRocket
+	extern G_PushRocketShooter ; ANVIL: in place of the shooter's push.
 	extern G_AntiLagRewindClientPos
 	extern G_AntiLag_RestoreClientPos
 	extern Bot_SetBotWeapon
@@ -1407,26 +1408,12 @@ Weapon_RocketLauncher_Fire_30:
 	mov eax, [ebp+0x8]
 	mov [esp], eax
 	call G_FireRocket
-	mov ecx, eax
-	mov eax, [ebp+0x8]
-	mov edx, [eax+0x15c]
-	test edx, edx
-	jz Weapon_RocketLauncher_Fire_20
-	lea eax, [edx+0x28]
-	movss xmm1, dword [_float__64_00000000]
-	movss xmm0, dword [ebx]
-	mulss xmm0, xmm1
-	addss xmm0, [edx+0x28]
-	movss [edx+0x28], xmm0
-	movss xmm0, dword [esi]
-	mulss xmm0, xmm1
-	addss xmm0, [eax+0x4]
-	movss [eax+0x4], xmm0
-	mulss xmm1, [edi]
-	addss xmm1, [eax+0x8]
-	movss [eax+0x8], xmm1
-Weapon_RocketLauncher_Fire_20:
-	mov eax, ecx
+	mov esi, eax ; ANVIL: G_PushRocketShooter(ent, wp->forward) in place of the push. esi keeps the rocket, as nothing reads esi after.
+	mov [esp+0x4], ebx ; ANVIL
+	mov eax, [ebp+0x8] ; ANVIL
+	mov [esp], eax ; ANVIL
+	call G_PushRocketShooter ; ANVIL
+	mov eax, esi ; ANVIL
 	add esp, 0x9c
 	pop ebx
 	pop esi

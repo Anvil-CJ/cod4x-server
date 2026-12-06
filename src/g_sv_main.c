@@ -817,3 +817,20 @@ void __cdecl PM_OnPushedOutOfSolid(playerState_t *ps, float originZBefore)
   PHandler_Event(PLUGINS_ONPUSHEDOUTOFSOLID, ps->clientNum, &liftUnits);
 }
 
+// ANVIL: Weapon_RocketLauncher_Fire calls it in place of its push, so a plugin can choose the push's direction. The math is stock's: velocity += direction * -64, in single precision.
+void __cdecl G_PushRocketShooter(gentity_t *ent, const float *gunForward)
+{
+  float direction[3];
+  if ( !ent->client )
+  {
+    return;
+  }
+  direction[0] = gunForward[0];
+  direction[1] = gunForward[1];
+  direction[2] = gunForward[2];
+  PHandler_Event(PLUGINS_ONROCKETPUSH, ent->s.number, direction);
+  ent->client->ps.velocity[0] += direction[0] * -64.0f;
+  ent->client->ps.velocity[1] += direction[1] * -64.0f;
+  ent->client->ps.velocity[2] += direction[2] * -64.0f;
+}
+

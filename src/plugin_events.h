@@ -72,6 +72,7 @@ enum PluginEvents{
     PLUGINS_ONCLIENTMOVESPEED, // ANVIL: fired by ClientThink_real, so a plugin can set one client's move speed.
     PLUGINS_ONSPECTATORHUD, // ANVIL: fired by HudElem_UpdateSpectator, so a plugin can give a following spectator their own archived hudelems.
     PLUGINS_ONPUSHEDOUTOFSOLID, // ANVIL: fired by PM_GroundTrace, so a plugin can tell elevators.
+    PLUGINS_ONROCKETPUSH, // ANVIL: fired by Weapon_RocketLauncher_Fire, so a plugin can choose the direction of the shooter's push.
     PLUGINS_ITEMCOUNT
 
 };
