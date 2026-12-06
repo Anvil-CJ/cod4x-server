@@ -2758,7 +2758,7 @@ void MSG_WriteDeltaPlayerstate(struct snapshotInfo_s *snapInfo, msg_t *msg, cons
 if(dist < 200)
 VectorCopy(predictedOrigin, to->origin);
 */
-		// ANVIL: skip the origin only when the client predicted it bit for bit; within 0.1 units kept TAS replays' small errors.
+		// ANVIL: skip the origin only when the client predicted it bit for bit, so even a one-step prediction error gets corrected.
 		if ( from && svsHeader.clientArchive && memcmp(predictedOrigin, to->origin, sizeof(predictedOrigin)) == 0 && predictedTime == to->commandTime )
 		{
 			sendOriginAndVel = 0;
