@@ -2754,12 +2754,12 @@ void MSG_WriteDeltaPlayerstate(struct snapshotInfo_s *snapInfo, msg_t *msg, cons
 //		assert(svsHeaderValid);
 //Send him 
 		predictedTime = SV_GetPredictedOriginAndTimeForClientNum(snapInfo->clnum, predictedOrigin);
-		float dist = Vec3DistanceSq(predictedOrigin, to->origin);
 /*
 if(dist < 200)
 VectorCopy(predictedOrigin, to->origin);
 */
-		if ( from && svsHeader.clientArchive && MSG_WithinAllowedPredictionError(dist, to) && predictedTime == to->commandTime )
+		// ANVIL: skip the origin only when the client predicted it bit for bit; within 0.1 units kept TAS replays' small errors.
+		if ( from && svsHeader.clientArchive && memcmp(predictedOrigin, to->origin, sizeof(predictedOrigin)) == 0 && predictedTime == to->commandTime )
 		{
 			sendOriginAndVel = 0;
 			MSG_WriteBit0(msg);
