@@ -173,6 +173,7 @@ union XAssetHeader __cdecl DB_AddXAsset(enum XAssetType type, union XAssetHeader
 void __cdecl DB_EnumXAssets_FastFile(enum XAssetType type, void (__cdecl *func)(void* header, void *), void *inData, bool includeOverride);
 void __cdecl DB_EnumXAssets(enum XAssetType type, void (__cdecl *func)(union XAssetHeader, void *), void *inData, bool includeOverride);
 union XAssetHeader __cdecl DB_FindXAssetHeader(enum XAssetType type, const char *name, bool errorIfMissing, int waitTime);
+const char* DB_GetRawFileZoneName(const char *name); // ANVIL: added.
 
 /*
 #if defined( __GNUC__ ) && !defined( __MINGW32__ )

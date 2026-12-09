@@ -2282,6 +2282,23 @@ void* __cdecl DB_FindXAssetDefaultHeaderInternal(XAssetType type)
   return assetEntry->entry.asset.header.data;
 }
 
+// ANVIL: added. The fastfile the raw file that DB_FindXAssetHeader returns was loaded from, or NULL without one.
+const char* DB_GetRawFileZoneName(const char *name)
+{
+  unsigned int assetEntryIndex;
+  XAssetEntryPoolEntry *assetEntry;
+
+  for ( assetEntryIndex = db_hashTable[DB_HashForName(name, ASSET_TYPE_RAWFILE) % 0x8000]; assetEntryIndex; assetEntryIndex = assetEntry->entry.nextHash )
+  {
+    assetEntry = &g_assetEntryPool[assetEntryIndex];
+    if ( assetEntry->entry.asset.type == ASSET_TYPE_RAWFILE && !Q_stricmp(DB_GetXAssetName(&assetEntry->entry.asset), name) )
+    {
+      return g_zones[(uint8_t)assetEntry->entry.zoneIndex].zoneinfo.name;
+    }
+  }
+  return NULL;
+}
+
 
 
 void __cdecl DB_SwapXAsset(XAsset *from, XAsset *to)

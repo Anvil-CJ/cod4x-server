@@ -773,6 +773,7 @@ void __cdecl GScr_LoadScripts(void)
 
     mapname = Cvar_RegisterString("mapname", "", CVAR_LATCH | CVAR_SYSTEMINFO, "The current map name");
 
+    Cvar_SetBool(sv_mapScriptBlocked, qfalse); // ANVIL: added, set again by Scr_ReadFile when it refuses the map's own script.
     Com_sprintf(mappath, sizeof(mappath), "maps/mp/%s", mapname->string);
 
     g_scr_data.levelscript = GScr_LoadScriptAndLabel(mappath, "main", qfalse);

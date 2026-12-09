@@ -6,6 +6,7 @@
 #include "xassets/rawfile.h"
 #include "xassets.h"
 #include "qcommon_mem.h"
+#include "server.h" // ANVIL: added, for sv_mapname and sv_blockMapScripts.
 
 struct SaveSourceBufferInfo
 {
@@ -408,6 +409,21 @@ char *__cdecl Scr_ReadFile_LoadObj(const char *filename, const char *extFilename
 
 
 
+// ANVIL: added. Whether the raw file came from the current map's fastfile, <map> or <map>_load.
+static bool Scr_IsFromMapFastFile(const char *extFilename)
+{
+  const char *zoneName;
+  size_t mapNameLen;
+
+  zoneName = DB_GetRawFileZoneName(extFilename);
+  if ( !zoneName )
+  {
+    return false;
+  }
+  mapNameLen = strlen(sv_mapname->string);
+  return mapNameLen && !Q_stricmpn(zoneName, sv_mapname->string, (int)mapNameLen) && (!zoneName[mapNameLen] || !Q_stricmp(zoneName + mapNameLen, "_load"));
+}
+
 char *__cdecl Scr_ReadFile(const char *filename, const char *extFilename, const char *codePos, bool archive)
 {
   int file;
@@ -416,6 +432,13 @@ char *__cdecl Scr_ReadFile(const char *filename, const char *extFilename, const 
   {
     if ( FS_FOpenFileRead(extFilename, &file) < 0 )
     {
+      if ( sv_blockMapScripts->boolean && useFastFile->boolean && Scr_IsFromMapFastFile(extFilename) ) // ANVIL: added, a map's code runs only as our rewrite on disk.
+      {
+        Com_Printf(CON_CHANNEL_SCRIPT, "Refused %s from the map's fastfile (sv_blockMapScripts)\n", extFilename);
+        Cvar_SetBool(sv_mapScriptBlocked, qtrue);
+        Scr_AddSourceBufferInternal(extFilename, codePos, 0, -1, 1, archive);
+        return NULL;
+      }
       return Scr_ReadFile_FastFile(filename, extFilename, codePos, archive);
     }
     FS_FCloseFile(file);
