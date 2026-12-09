@@ -2282,23 +2282,6 @@ void* __cdecl DB_FindXAssetDefaultHeaderInternal(XAssetType type)
   return assetEntry->entry.asset.header.data;
 }
 
-// ANVIL: added. The fastfile the raw file that DB_FindXAssetHeader returns was loaded from, or NULL without one.
-const char* DB_GetRawFileZoneName(const char *name)
-{
-  unsigned int assetEntryIndex;
-  XAssetEntryPoolEntry *assetEntry;
-
-  for ( assetEntryIndex = db_hashTable[DB_HashForName(name, ASSET_TYPE_RAWFILE) % 0x8000]; assetEntryIndex; assetEntryIndex = assetEntry->entry.nextHash )
-  {
-    assetEntry = &g_assetEntryPool[assetEntryIndex];
-    if ( assetEntry->entry.asset.type == ASSET_TYPE_RAWFILE && !Q_stricmp(DB_GetXAssetName(&assetEntry->entry.asset), name) )
-    {
-      return g_zones[(uint8_t)assetEntry->entry.zoneIndex].zoneinfo.name;
-    }
-  }
-  return NULL;
-}
-
 
 
 void __cdecl DB_SwapXAsset(XAsset *from, XAsset *to)
@@ -3290,6 +3273,31 @@ XAssetEntryPoolEntry *__cdecl DB_FindXAssetEntry(XAssetType type, const char *na
     }
   }
   return NULL;
+}
+
+// ANVIL: added. The newest version of a raw file that isn't from the map's own zones, for sv_blockMapScripts.
+RawFile* DB_FindRawFileOutsideMapZones(const char *name, const char *mapName, bool *isMapVersionSkipped)
+{
+  char loadZoneName[MAX_QPATH];
+  XAssetEntryPoolEntry *version;
+  RawFile *rawfile = NULL;
+
+  Com_sprintf(loadZoneName, sizeof(loadZoneName), "%s_load", mapName);
+  *isMapVersionSkipped = false;
+  Sys_EnterCriticalSection(CRITSECT_DBHASH);
+  for ( version = DB_FindXAssetEntry(ASSET_TYPE_RAWFILE, name); version; version = version->entry.nextOverride ? &g_assetEntryPool[version->entry.nextOverride] : NULL )
+  {
+    const char *zoneName = g_zones[version->entry.zoneIndex].zoneinfo.name;
+    if ( !Q_stricmp(zoneName, mapName) || !Q_stricmp(zoneName, loadZoneName) )
+    {
+      *isMapVersionSkipped = true;
+      continue;
+    }
+    rawfile = version->entry.asset.header.rawfile;
+    break;
+  }
+  Sys_LeaveCriticalSection(CRITSECT_DBHASH);
+  return rawfile;
 }
 
 bool __cdecl DB_GetInitializing()
