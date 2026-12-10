@@ -3047,6 +3047,9 @@ _Static_assert(__builtin_offsetof(client_t, reliableSequence) == 0x20b84, "clien
 _Static_assert(__builtin_offsetof(client_t, reliableAcknowledge) == 0x20b88, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
 _Static_assert(__builtin_offsetof(client_t, lastUsercmd) == 0x20b9c, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
 _Static_assert(__builtin_offsetof(usercmd_t, weapon) == 0x14, "usercmd_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
+// ANVIL: the Anvil plugin reads tagInfo at kTagInfoOffset, which its headers leave in gentity_t's unknown bytes (plugins/anvil/src/engine.h).
+_Static_assert(sizeof(gentity_t) == 0x274, "gentity_t moved: update plugins/anvil/src/engine.h");
+_Static_assert(__builtin_offsetof(gentity_t, tagInfo) == 0x218, "gentity_t moved: update kTagInfoOffset in plugins/anvil/src/engine.h");
 
 void __cdecl SV_ClientThink(client_t *cl, struct usercmd_s *cmd)
 {
