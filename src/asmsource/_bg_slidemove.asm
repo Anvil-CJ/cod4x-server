@@ -915,6 +915,10 @@ PM_StepSlideMove_350:
 	cmp eax, [esi]
 	jl PM_StepSlideMove_200
 PM_StepSlideMove_380:
+	movss xmm1, dword [_float_1_00000000] ; ANVIL: no stair slowdown above a move speed scale of 1 (a speed zone): at its speeds a ramp's lip rises like a stair in one frame, and cut the speed or not by where the frame met the edge.
+	movss xmm0, dword [esi+0x5dc] ; ANVIL: ps->moveSpeedScaleMultiplier
+	ucomiss xmm0, xmm1 ; ANVIL: a NaN scale keeps stock's slowdown.
+	ja PM_StepSlideMove_400 ; ANVIL: multiplies the velocity by 1.
 	movss xmm0, dword [esi+0x24]
 	subss xmm0, [ebp-0x20]
 	andps xmm0, [_data16_7fffffff]
@@ -923,6 +927,7 @@ PM_StepSlideMove_380:
 	subss xmm1, xmm0
 	mulss xmm1, [_float_0_80000001]
 	addss xmm1, [_float_0_19999999]
+PM_StepSlideMove_400: ; ANVIL
 	movaps xmm2, xmm1
 	mov eax, [ebp-0xb4]
 	mulss xmm2, [eax]
