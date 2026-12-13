@@ -47,6 +47,8 @@
 	PCL void OnSpectatorHud(int slot, qboolean *hasOwnHud);
 	// ANVIL: during the Pmove of the player in slot, bots too, after its ground trace started all in solid and pushed them out to a free spot. liftUnits is how far up it moved them in all, negative for down.
 	PCL void OnPushedOutOfSolid(int slot, const float *liftUnits);
+	// ANVIL: as the player in slot fires trigger, bots too: by use, during their usercmd, as stock notifies "trigger" on what they used (a turret too); or by damage, as a trigger_damage fires: during the usercmd for a bullet or a melee hit, at a server frame for a missile or a blast.
+	PCL void OnTriggerFired(int slot, gentity_t *trigger);
 	PCL void OnPreFastRestart();
 	PCL void OnExitLevel();
 	PCL void OnPostFastRestart();

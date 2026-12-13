@@ -88,7 +88,8 @@ char PHandler_Events[PLUGINS_ITEMCOUNT][32]={
     "OnSpectatorHud", // ANVIL: name of PLUGINS_ONSPECTATORHUD.
     "OnPushedOutOfSolid", // ANVIL: name of PLUGINS_ONPUSHEDOUTOFSOLID.
     "OnRocketPush", // ANVIL: name of PLUGINS_ONROCKETPUSH.
-    "OnPlaneNudge" // ANVIL: name of PLUGINS_ONPLANENUDGE.
+    "OnPlaneNudge", // ANVIL: name of PLUGINS_ONPLANENUDGE.
+    "OnTriggerFired" // ANVIL: name of PLUGINS_ONTRIGGERFIRED.
 };
 
 void PHandler_Init() // Initialize the Plugin Handler's data structures and add commands

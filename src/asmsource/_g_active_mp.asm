@@ -60,7 +60,7 @@
 	extern BG_CalculateWeaponPosition_Sway
 	extern BG_CalculateWeaponAngles
 	extern BG_IsAimDownSightWeapon
-	extern Player_UpdateActivate
+	extern Player_UpdateActivateAfterMove ; ANVIL: in place of Player_UpdateActivate.
 	extern AnglesToAxis
 	extern MatrixMultiply
 	extern AxisToAngles
@@ -1644,7 +1644,7 @@ ClientThink_real_220:
 ClientThink_real_200:
 	mov ecx, [ebp+0x8]
 	mov [esp], ecx
-	call Player_UpdateActivate
+	call Player_UpdateActivateAfterMove ; ANVIL: in place of Player_UpdateActivate, so a use fires the hint picked from where the usercmd left the player.
 	add esp, 0x28c
 	pop ebx
 	pop esi

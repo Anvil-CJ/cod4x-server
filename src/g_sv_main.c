@@ -879,3 +879,22 @@ void __cdecl G_PushRocketShooter(gentity_t *ent, const float *gunForward)
   ent->client->ps.velocity[2] += direction[2] * -64.0f;
 }
 
+// ANVIL: ClientThink_real calls it in place of Player_UpdateActivate. Stock fires the hint ClientEndFrame picked once per server frame, so which trigger a press fired followed packet arrival. A usercmd with a live use (a new press, or a held one nothing took yet, as Player_UpdateActivate reads it) picks it again from where it left the player; the frame's pick stays, for the HUD. It costs 6 to 18 us among 11 use triggers.
+void __cdecl Player_UpdateActivateAfterMove(gentity_t *ent)
+{
+  if ( ent->client->latched_buttons & (KEY_MASK_USE | KEY_MASK_USERELOAD) )
+  {
+    Player_UpdateCursorHints(ent);
+  }
+  Player_UpdateActivate(ent);
+}
+
+// ANVIL: Player_UpdateActivate calls it as a player's use notifies "trigger" on what they used, and Activate_trigger_damage as a trigger_damage fires, both before the notify, so a plugin can tell which player fired which trigger on which usercmd.
+void __cdecl G_OnTriggerFired(gentity_t *trigger, gentity_t *activator)
+{
+  if ( activator && activator->client )
+  {
+    PHandler_Event(PLUGINS_ONTRIGGERFIRED, activator->s.number, trigger);
+  }
+}
+

@@ -626,6 +626,10 @@ int __cdecl G_ClientMoveSpeed(struct gclient_s *client); // ANVIL: g_speed, or w
 void __cdecl PM_OnPushedOutOfSolid(struct playerState_s *ps, float originZBefore); // ANVIL: fires OnPushedOutOfSolid.
 void __cdecl PM_NudgeOffPlane(struct playerState_s *ps, const float *normal, float frameTime); // ANVIL: fires OnPlaneNudge.
 void __cdecl G_PushRocketShooter(struct gentity_s *ent, const float *gunForward); // ANVIL: fires OnRocketPush and pushes the shooter.
+void __cdecl Player_UpdateCursorHints(struct gentity_s *ent); // ANVIL: declared, for Player_UpdateActivateAfterMove.
+void __cdecl Player_UpdateActivate(struct gentity_s *ent); // ANVIL: declared, for Player_UpdateActivateAfterMove.
+void __cdecl Player_UpdateActivateAfterMove(struct gentity_s *ent); // ANVIL: picks the cursor hint again for a live use, then Player_UpdateActivate.
+void __cdecl G_OnTriggerFired(struct gentity_s *trigger, struct gentity_s *activator); // ANVIL: fires OnTriggerFired when the activator is a player.
 void __cdecl BG_PlayerStateToEntityState(struct playerState_s *ps, struct entityState_s *s, int snap, char handler);
 int G_GetClientArchiveTime(int clientindex);
 void G_SetClientArchiveTime(int clindex, int time);

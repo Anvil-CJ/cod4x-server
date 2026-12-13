@@ -1,5 +1,6 @@
 ;Imports of player_use_mp:
 	extern Scr_IsSystemActive
+	extern G_OnTriggerFired ; ANVIL: Player_UpdateActivate calls it before a use notifies "trigger".
 	extern level
 	extern g_useholdspawndelay
 	extern g_useholdtime
@@ -148,6 +149,9 @@ Player_UpdateActivate_60:
 	cmp eax, 0xb
 	jz Player_UpdateActivate_130
 Player_UpdateActivate_190:
+	mov [esp+0x4], ebx ; ANVIL: G_OnTriggerFired(used entity, player) before the "trigger" notify. ebx and esi survive the call, and the code below sets every register it reads.
+	mov [esp], esi ; ANVIL
+	call G_OnTriggerFired ; ANVIL
 	mov [esp], ebx
 	call Scr_AddEntity
 	mov dword [esp+0x8], 0x1

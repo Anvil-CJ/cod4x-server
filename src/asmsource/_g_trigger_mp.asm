@@ -1,6 +1,7 @@
 ;Imports of g_trigger_mp:
 	extern level
 	extern Scr_IsSystemActive
+	extern G_OnTriggerFired ; ANVIL: Activate_trigger_damage calls it as the trigger fires.
 	extern G_Damage
 	extern Scr_AddEntity
 	extern scr_const
@@ -922,6 +923,9 @@ Activate_trigger_damage_150:
 Activate_trigger_damage_110:
 	add ecx, 0x1
 	jz Activate_trigger_damage_120
+	mov [esp+0x4], edi ; ANVIL: G_OnTriggerFired(trigger, activator) as the trigger fires, before its "trigger" notify. ebx and edi survive the call, and the code below sets every register it reads.
+	mov [esp], ebx ; ANVIL
+	call G_OnTriggerFired ; ANVIL
 	mov dword [esp], 0x1
 	call Scr_IsSystemActive
 	test eax, eax
