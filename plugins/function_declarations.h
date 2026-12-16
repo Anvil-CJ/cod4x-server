@@ -261,7 +261,7 @@
     __cdecl void Plugin_Scr_MakeArray( void );
     __cdecl void Plugin_Scr_AddArrayKeys( int strIdx );
     __cdecl void Plugin_Scr_AddArrayStringIndexed( int strIdx );
-    __cdecl unsigned int Plugin_Scr_ExecEntThread( gentity_t* ent, int callbackHook, unsigned int numArgs); // ANVIL: 32-bit thread ids (was short, as in the next two)
+    __cdecl unsigned int Plugin_Scr_ExecEntThread( gentity_t* ent, int callbackHook, unsigned int numArgs); // ANVIL: 32-bit thread ids, also the next two
     __cdecl unsigned int Plugin_Scr_ExecThread( int callbackHook, unsigned int numArgs);
     __cdecl void Plugin_Scr_FreeThread( unsigned int threadId);
 

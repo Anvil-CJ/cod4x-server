@@ -86,7 +86,7 @@ void __cdecl G_RunFrame( int time );
 int __cdecl G_LocalizedStringIndex( const char* );
 
 void __cdecl ClientCommand( int );
-const char* __cdecl ClientConnect(int clnum, unsigned int clscriptid); // ANVIL: 32-bit variable ids (was short)  //Something simular to VM_Call
+const char* __cdecl ClientConnect(int clnum, unsigned int clscriptid); // ANVIL: 32-bit variable ids  //Something simular to VM_Call
 void __cdecl ClientBegin( int clientNum );
 
 #endif

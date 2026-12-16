@@ -20,12 +20,12 @@
 #define IsObject(var) ((var->w.type & VAR_MASK) >= VAR_THREAD)
 #define IsObjectVal(var) ((var->type & VAR_MASK) >= VAR_THREAD)
 #define VAR_TYPE(var) (var->w.type & VAR_MASK)
-#define VARIABLELIST_CHILD_BEGIN (VARIABLELIST_PARENT_BEGIN + VARIABLELIST_PARENT_SIZE + 1) // ANVIL: follows the object pool (was 0x8002)
+#define VARIABLELIST_CHILD_BEGIN (VARIABLELIST_PARENT_BEGIN + VARIABLELIST_PARENT_SIZE + 1) // ANVIL: follows the object pool
 #define VARIABLELIST_PARENT_BEGIN 0x1
 #define VAR_STAT_EXTERNAL 96
 //#define VAR_NAME_LOW_MASK 0x00FFFFFF
 #define VAR_NAME_HIGH_MASK 0xFFFFFF00
-#define VARIABLELIST_CHILD_SIZE 0x100000 // ANVIL: about 1M values and 512k objects with 32-bit ids (was 0xFFFE and 0x8000)
+#define VARIABLELIST_CHILD_SIZE 0x100000 // ANVIL: about 1M values and 512k objects with 32-bit ids
 #define VARIABLELIST_PARENT_SIZE 0x80000
 #define CLASS_NUM_COUNT sizeof(gScrClassMap)/sizeof(gScrClassMap[0])
 #define UNK_ENTNUM_MASK 0x3FFF
@@ -37,7 +37,7 @@
 //#define SCR_GET_CLIENT_FROM_ENTCLIENT(entcl) ((uint16_t)(entcl >> 14))
 #define MAX_LOCAL_CENTITIES 1536
 //#define OBJECT_STACK 0x17FFFu //But for CoD4?
-#define OBJECT_STACK (SL_MAX_STRING_INDEX + VARIABLELIST_PARENT_SIZE + 1) // ANVIL: one past the object pool (was 0x18001); _scr_vm.asm repeats it and the notify list's name, one lower
+#define OBJECT_STACK (SL_MAX_STRING_INDEX + VARIABLELIST_PARENT_SIZE + 1) // ANVIL: one past the object pool; _scr_vm.asm repeats it and the notify list's name, one lower
 
 #define FIRST_OBJECT VAR_THREAD
 #define FIRST_NONFIELD_OBJECT VAR_ARRAY
@@ -96,7 +96,7 @@ scrVarPub_t gScrVarPub;
 
 struct scr_classStruct_t
 {
-  unsigned int id; // ANVIL: 32-bit variable ids (was uint16_t, as is entArrayId)
+  unsigned int id; // ANVIL: 32-bit variable ids, also entArrayId
   unsigned int entArrayId;
   char charId;
   const char *name;
@@ -195,7 +195,7 @@ VariableValue __cdecl Scr_GetArrayIndexValue(unsigned int name)
 
   if ( name >= SL_MAX_STRING_INDEX )
   {
-    if ( name >= VAR_ARRAYINDEXSTART ) // ANVIL: an object key below it is a pointer (was 0x17FFE, which read the top object ids as ints)
+    if ( name >= VAR_ARRAYINDEXSTART ) // ANVIL: an object key below it is a pointer, the top object ids included
     {
       value.type = VAR_INTEGER;
       value.u.intValue = name - 0x800000;

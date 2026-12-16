@@ -228,7 +228,7 @@ struct client_s
 	byte			fragmentBuffer[NETCHAN_FRAGMENTBUFFER_SIZE];
 	char			legacy_pbguid[33];
 	byte			pad;
-	unsigned int		scriptId; // ANVIL: 32-bit variable ids (was short)
+	unsigned int		scriptId; // ANVIL: 32-bit variable ids
 	int			canNotReliable;
 	int			serverId;
 	struct VoicePacket_t	voicePackets[MAX_VOICEPACKETS];

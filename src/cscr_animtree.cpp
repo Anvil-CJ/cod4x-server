@@ -19,7 +19,7 @@ struct scrAnimGlob_t
 {
   const char *start;
   const char *pos;
-  unsigned int using_xanim_lookup[2][128]; // ANVIL: 32-bit variable ids (was uint16_t); _scr_animtree.asm indexes it by 4
+  unsigned int using_xanim_lookup[2][128]; // ANVIL: 32-bit variable ids; _scr_animtree.asm indexes it by 4
   int bAnimCheck;
 };
 

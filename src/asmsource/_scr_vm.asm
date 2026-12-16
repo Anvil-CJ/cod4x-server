@@ -261,7 +261,7 @@ VM_ArchiveStack:
 	sar eax, 0x3
 	mov [ebp-0x2c], eax
 	lea esi, [eax+eax*4]
-	lea ebx, [esi+0xd] ; ANVIL: 32-bit variable ids: stack buffer header is 0xd bytes (was 0xb)
+	lea ebx, [esi+0xd] ; ANVIL: 32-bit variable ids: stack buffer header is 0xd bytes
 	mov dword [esp+0x4], 0x1
 	mov [esp], ebx
 	call MT_Alloc
@@ -270,7 +270,7 @@ VM_ArchiveStack:
 	mov edx, [gFs+0x4]
 	mov [ebp-0x24], edx
 	mov eax, [ebp-0x28]
-	mov [eax+0x8], edx ; ANVIL: 32-bit variable ids: localId (was dx)
+	mov [eax+0x8], edx ; ANVIL: 32-bit variable ids: localId
 	movzx edx, word [ebp-0x2c]
 	mov [eax+0x4], dx
 	mov [eax+0x6], bx
@@ -279,7 +279,7 @@ VM_ArchiveStack:
 	mov [edx], eax
 	mov eax, gScrVarPub
 	mov eax, [eax+0x14]
-	mov [edx+0xc], al ; ANVIL: 32-bit variable ids: time (was 0xa)
+	mov [edx+0xc], al ; ANVIL: 32-bit variable ids: time
 	mov eax, [gFs+0x8]
 	shl eax, 0x2
 	sub [gScrVmPub], eax

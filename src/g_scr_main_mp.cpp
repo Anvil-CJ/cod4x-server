@@ -338,7 +338,7 @@ void __cdecl Scr_PlayerKilled(gentity_s *self, gentity_s *inflictor, gentity_s *
   PHandler_Event(PLUGINS_ONPLAYERKILLED, self, inflictor, attacker, damage, meansOfDeath, iWeapon, hitLoc);
   uint16_t hitloc;
   const char *weapname;
-  unsigned int callback; // ANVIL: 32-bit thread ids (was uint16_t)
+  unsigned int callback; // ANVIL: 32-bit thread ids
 
   Scr_AddInt(deathAnimDuration);
   Scr_AddInt(psTimeOffset);
@@ -383,7 +383,7 @@ void __cdecl Scr_PlayerLastStand(gentity_s *self, gentity_s *inflictor, gentity_
 {
   uint16_t cstr;
   const char *weapname;
-  unsigned int callback; // ANVIL: 32-bit thread ids (was uint16_t)
+  unsigned int callback; // ANVIL: 32-bit thread ids
 
   Scr_AddInt(0);
   Scr_AddInt(psTimeOffset);

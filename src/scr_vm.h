@@ -471,7 +471,7 @@ struct VariableStackBuffer
   const char *pos;
   uint16_t size;
   uint16_t bufLen;
-  unsigned int localId; // ANVIL: 32-bit variable ids (was uint16_t); asm in _scr_vm.asm reads buf at 0xd
+  unsigned int localId; // ANVIL: 32-bit variable ids; asm in _scr_vm.asm reads buf at 0xd
   char time;
   char buf[1];
 };
@@ -493,7 +493,7 @@ union VariableUnion
 /* 7512 */
 union ObjectInfo_u
 {
-  unsigned int size; // ANVIL: 32-bit variable ids (was uint16_t, as are the fields below)
+  unsigned int size; // ANVIL: 32-bit variable ids, also the fields below
   unsigned int entnum;
   unsigned int nextEntId;
   unsigned int self;
@@ -503,14 +503,14 @@ union ObjectInfo_u
 /* 7513 */
 struct ObjectInfo
 {
-  unsigned int refCount; // ANVIL: 32-bit variable ids (was uint16_t)
+  unsigned int refCount; // ANVIL: 32-bit variable ids
   union ObjectInfo_u u;
 };
 
 /* 7514 */
 union VariableValueInternal_u
 {
-  unsigned int next; // ANVIL: 32-bit variable ids (was uint16_t)
+  unsigned int next; // ANVIL: 32-bit variable ids
   union VariableUnion u;
   struct ObjectInfo o;
 };
@@ -530,7 +530,7 @@ union VariableValueInternal_w
 /* 7516 */
 union VariableValueInternal_v
 {
-  unsigned int next; // ANVIL: 32-bit variable ids (was uint16_t, as is index)
+  unsigned int next; // ANVIL: 32-bit variable ids, also index
   unsigned int index;
 };
 
@@ -544,7 +544,7 @@ typedef struct
 /* 7510 */
 union Variable_u
 {
-  unsigned int prev; // ANVIL: 32-bit variable ids (was uint16_t, as are prevSibling and id)
+  unsigned int prev; // ANVIL: 32-bit variable ids, also prevSibling and id
   unsigned int prevSibling;
 };
 
@@ -562,7 +562,7 @@ typedef struct
   union VariableValueInternal_u u;
   union VariableValueInternal_w w;
   union VariableValueInternal_v v;
-  unsigned int nextSibling; // ANVIL: 32-bit variable ids (was uint16_t)
+  unsigned int nextSibling; // ANVIL: 32-bit variable ids
   unsigned int pad; // ANVIL: 32-byte slots, so a slot never straddles a cache line
 }VariableValueInternal;
 
@@ -757,7 +757,7 @@ void __cdecl Scr_Notify( gentity_t*, unsigned short, unsigned int);
 void __cdecl Scr_NotifyNum( int, unsigned int, unsigned int, unsigned int);
 
 int __cdecl Scr_GetFunctionHandle( const char* scriptName, const char* labelName);
-unsigned int __cdecl Scr_ExecEntThread( gentity_t* ent, int callbackHook, unsigned int numArgs); // ANVIL: 32-bit thread ids (was short, as in the next two)
+unsigned int __cdecl Scr_ExecEntThread( gentity_t* ent, int callbackHook, unsigned int numArgs); // ANVIL: 32-bit thread ids, also the next two
 unsigned int __cdecl Scr_ExecThread( int callbackHook, unsigned int numArgs);
 void __cdecl Scr_FreeThread( unsigned int threadId);
 unsigned int __cdecl Scr_CreateCanonicalFilename( const char* name );
