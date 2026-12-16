@@ -75,6 +75,7 @@ enum PluginEvents{
     PLUGINS_ONROCKETPUSH, // ANVIL: fired by Weapon_RocketLauncher_Fire, so a plugin can choose the direction of the shooter's push.
     PLUGINS_ONPLANENUDGE, // ANVIL: fired by PM_NudgeOffPlane, so a plugin can choose the float steps of the nudge for one player, 0 for stock's.
     PLUGINS_ONTRIGGERFIRED, // ANVIL: fired by G_OnTriggerFired, so a plugin can tell which player fired a trigger by use or damage.
+    PLUGINS_ONSCRIPTSLOADED, // ANVIL: fired by Scr_EndLoadScripts, so a plugin can read the field names while they still exist.
     PLUGINS_ITEMCOUNT
 
 };

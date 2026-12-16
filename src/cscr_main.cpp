@@ -5,6 +5,7 @@
 #include "cscr_variable.h"
 #include "cscr_animtree.h"
 #include "qcommon_mem.h"
+#include "plugin_handler.h" // ANVIL: added, for PLUGINS_ONSCRIPTSLOADED.
 
 
 extern "C"{
@@ -90,6 +91,7 @@ void __cdecl Scr_EndLoadScripts( )
   }
 */
 //  Scr_EndLoadEvaluate( );
+  PHandler_Event(PLUGINS_ONSCRIPTSLOADED, NULL); // ANVIL: added. The next line frees the field names no script string holds, so gScrCompilePub.canonicalStrings can't be read back after it.
   SL_ShutdownSystem(2u);
 #ifdef BLACKOPS
   if ( com_sv_running->boolean )

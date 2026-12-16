@@ -49,6 +49,8 @@
 	PCL void OnPushedOutOfSolid(int slot, const float *liftUnits);
 	// ANVIL: as the player in slot fires trigger, bots too: by use, during their usercmd, as stock notifies "trigger" on what they used (a turret too); or by damage, as a trigger_damage fires: during the usercmd for a bullet or a melee hit, at a server frame for a missile or a blast.
 	PCL void OnTriggerFired(int slot, gentity_t *trigger);
+	// ANVIL: as a map's scripts finish compiling, before the engine frees the field names only the compiler held. gScrCompilePub.canonicalStrings then maps each name's script string to the canonical id that names fields.
+	PCL void OnScriptsLoaded();
 	PCL void OnPreFastRestart();
 	PCL void OnExitLevel();
 	PCL void OnPostFastRestart();
