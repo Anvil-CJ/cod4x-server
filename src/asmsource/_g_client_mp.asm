@@ -173,8 +173,8 @@ ClientConnect:
 	mov dword [edi+0x4], 0x1
 	mov dword [esi+0x4], 0x1
 	mov dword [ebx+0x2f8c], 0x1
-	movzx eax, word [ebp-0x424]
-	mov [ebx+0x2f88], ax
+	mov eax, [ebp-0x424] ; ANVIL: 32-bit variable ids: script pers id
+	mov [ebx+0x2f88], eax ; ANVIL: 32-bit variable ids
 	mov edx, [ebp+0x8]
 	mov [esp], edx
 	call SV_GetAssignedTeam

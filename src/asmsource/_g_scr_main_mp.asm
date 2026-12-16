@@ -13411,7 +13411,6 @@ Scr_LoadLevel_10:
 	mov dword [esp+0x4], 0x0
 	mov [esp], eax
 	call Scr_ExecThread
-	movzx eax, ax
 	mov [esp], eax
 	call Scr_FreeThread
 	leave
@@ -13798,7 +13797,6 @@ Scr_LoadGameType:
 	mov eax, [g_scr_data+0x8]
 	mov [esp], eax
 	call Scr_ExecThread
-	movzx eax, ax
 	mov [esp], eax
 	call Scr_FreeThread
 	leave
@@ -13885,7 +13883,6 @@ Scr_PlayerDamage_80:
 	mov eax, [ebp-0x1c]
 	mov [esp], eax
 	call Scr_ExecEntThread
-	movzx eax, ax
 	mov [ebp+0x8], eax
 	add esp, 0x3c
 	pop ebx
@@ -14104,7 +14101,6 @@ Scr_PlayerConnect:
 	mov eax, [ebp+0x8]
 	mov [esp], eax
 	call Scr_ExecEntThread
-	movzx eax, ax
 	mov [ebp+0x8], eax
 	leave
 	jmp Scr_FreeThread
@@ -14315,7 +14311,6 @@ Scr_StartupGameType:
 	mov eax, [g_scr_data+0xc]
 	mov [esp], eax
 	call Scr_ExecThread
-	movzx eax, ax
 	mov [esp], eax
 	call Scr_FreeThread
 	leave
@@ -14437,7 +14432,6 @@ Scr_PlayerDisconnect:
 	mov eax, [ebp+0x8]
 	mov [esp], eax
 	call Scr_ExecEntThread
-	movzx eax, ax
 	mov [ebp+0x8], eax
 	leave
 	jmp Scr_FreeThread

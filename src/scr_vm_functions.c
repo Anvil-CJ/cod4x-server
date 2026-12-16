@@ -3022,7 +3022,7 @@ static void PlayerCmd_GetSteamGroupMembershipCallback(int clientnum, uint64_t st
     SV_SApiSteamIDTo64String(steamid, sidstring, sizeof(sidstring));
     Scr_AddString(sidstring);
 
-    unsigned short threadid = Scr_ExecEntThread(&g_entities[clientnum], romaddress, 4);
+    unsigned int threadid = Scr_ExecEntThread(&g_entities[clientnum], romaddress, 4); // ANVIL: 32-bit thread ids (was unsigned short)
     Scr_FreeThread(threadid);
 }
 

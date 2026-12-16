@@ -475,7 +475,7 @@ Scr_UsingTreeInternal:
 	mov [esi*4+gScrAnimPub+0x40c], edx
 	shl esi, 0x7
 	lea eax, [esi+edx]
-	mov [eax+eax+gScrAnimGlob+0x8], bx
+	mov [eax*4+gScrAnimGlob+0x8], ebx ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	mov eax, [ebp-0x24]
 	mov [eax], edx
 Scr_UsingTreeInternal_20:
@@ -503,12 +503,12 @@ Scr_UsingTreeInternal_10:
 	mov eax, [ebp-0x24]
 	mov dword [eax], 0x0
 	mov eax, esi
-	shl eax, 0x8
+	shl eax, 0x9 ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	lea edi, [eax+gScrAnimGlob+0x8]
 	mov ecx, [esi*4+gScrAnimPub+0x40c]
 	test ecx, ecx
 	jz Scr_UsingTreeInternal_20
-	movzx eax, word [edi+0x2]
+	mov eax, [edi+0x4] ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	cmp eax, ebx
 	jz Scr_UsingTreeInternal_30
 	mov edx, 0x1
@@ -516,7 +516,7 @@ Scr_UsingTreeInternal_40:
 	add edx, 0x1
 	cmp edx, ecx
 	ja Scr_UsingTreeInternal_20
-	movzx eax, word [edi+edx*2]
+	mov eax, [edi+edx*4] ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	cmp ebx, eax
 	jnz Scr_UsingTreeInternal_40
 	mov eax, [ebp-0x24]
@@ -605,7 +605,7 @@ SetAnimCheck:
 	push ebp
 	mov ebp, esp
 	mov eax, [ebp+0x8]
-	mov [gScrAnimGlob+0x208], eax
+	mov [gScrAnimGlob+0x408], eax ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	pop ebp
 	ret
 	nop
@@ -801,7 +801,7 @@ Scr_LoadAnimTreeAtIndex:
 	shl eax, 0x7
 	mov edx, [ebp+0x8]
 	lea esi, [eax+edx]
-	movzx ebx, word [esi+esi+gScrAnimGlob+0x8]
+	mov ebx, [esi*4+gScrAnimGlob+0x8] ; ANVIL: 32-bit variable ids in using_xanim_lookup
 	mov [esp], ebx
 	call GetVariableName
 	movzx eax, ax
@@ -1055,7 +1055,7 @@ SECTION .rdata
 
 ;Zero initialized global or static variables of scr_animtree:
 SECTION .bss
-gScrAnimGlob: resb 0x280
+gScrAnimGlob: resb 0x480 ; ANVIL: 32-bit variable ids in using_xanim_lookup
 gScrAnimPub: resb 0x480
 
 

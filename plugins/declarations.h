@@ -1137,7 +1137,7 @@ typedef struct client_s
 	byte			fragmentBuffer[NETCHAN_FRAGMENTBUFFER_SIZE];
 	char			legacy_pbguid[33];
 	byte			pad;
-	short			scriptId;
+	unsigned int		scriptId; // ANVIL: 32-bit variable ids (was short)
 	int			canNotReliable;
 	int			serverId;
     voices_t voicedata[40];
@@ -1298,9 +1298,7 @@ typedef struct {
 
 
 	clientScoreboard_t	scoreboard;	//0x2f78
-	uint16_t scriptPersId;          //0x2f88 the first spawn should be at a cool location
-	byte pad2;
-	byte pad;
+	unsigned int scriptPersId;      //0x2f88 the first spawn should be at a cool location // ANVIL: 32-bit variable ids (was uint16_t and 2 pad bytes)
 	clientConnected_t connected;	//0x2f8c 
 	usercmd_t cmd;                  //0x2f90 we would lose angles if not persistant
 	usercmd_t oldcmd;               //0x2fb0 previous command processed by pmove()

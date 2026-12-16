@@ -70,7 +70,7 @@ void __cdecl Scr_GetGenericField(const void *data, fieldtype_t type, int ofs)
       }
       break;
     case F_OBJECT:
-      id = *(uint16_t *)&b[ofs];
+      id = *(unsigned int *)&b[ofs]; // ANVIL: 32-bit variable ids (was uint16_t)
       if ( id )
       {
         Scr_AddObject(id);

@@ -511,7 +511,6 @@ G_LoadStructs:
 	mov eax, [eax+0x10b4]
 	mov [esp], eax
 	call Scr_ExecThread
-	movzx eax, ax
 	mov [esp], eax
 	call Scr_FreeThread
 	mov ebx, level
@@ -1123,7 +1122,6 @@ Scr_ExecEntThread:
 	mov eax, [eax]
 	mov [esp], eax
 	call Scr_ExecEntThreadNum
-	movzx eax, ax
 	leave
 	ret
 

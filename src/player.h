@@ -335,9 +335,7 @@ typedef struct {
     int	kills; //0x2f80
     int	assists; //0x2f84
 	
-	uint16_t scriptPersId;          //0x2f88 the first spawn should be at a cool location
-	byte pad2;
-	byte pad;
+	unsigned int scriptPersId;      //0x2f88 the first spawn should be at a cool location // ANVIL: 32-bit variable ids (was uint16_t and 2 pad bytes)
 	clientConnected_t connected;	//0x2f8c 
 	usercmd_t cmd;                  //0x2f90 we would lose angles if not persistant
 	usercmd_t oldcmd;               //0x2fb0 previous command processed by pmove()

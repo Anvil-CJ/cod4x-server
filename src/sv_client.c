@@ -3042,7 +3042,7 @@ void __cdecl SV_FreeClients()
 
 
 // ANVIL: the Anvil plugin reads these through plugins/declarations.h, whose copy of client_t must match (plugins/anvil/src/engine.h).
-_Static_assert(sizeof(client_t) == 0xa53ac, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
+_Static_assert(sizeof(client_t) == 0xa53ae, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
 _Static_assert(__builtin_offsetof(client_t, reliableSequence) == 0x20b84, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
 _Static_assert(__builtin_offsetof(client_t, reliableAcknowledge) == 0x20b88, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");
 _Static_assert(__builtin_offsetof(client_t, lastUsercmd) == 0x20b9c, "client_t moved: update plugins/declarations.h and plugins/anvil/src/engine.h");

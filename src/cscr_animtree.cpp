@@ -19,11 +19,14 @@ struct scrAnimGlob_t
 {
   const char *start;
   const char *pos;
-  uint16_t using_xanim_lookup[2][128];
+  unsigned int using_xanim_lookup[2][128]; // ANVIL: 32-bit variable ids (was uint16_t); _scr_animtree.asm indexes it by 4
   int bAnimCheck;
 };
 
 extern struct scrAnimGlob_t gScrAnimGlob;
+
+// ANVIL: _scr_animtree.asm reserves 0x480 bytes and reads bAnimCheck at 0x408.
+static_assert(offsetof(scrAnimGlob_t, bAnimCheck) == 0x408 && sizeof(scrAnimGlob_t) <= 0x480, "scrAnimGlob_t layout");
 
 extern "C"{
 

@@ -236,7 +236,7 @@ VM_CancelNotifyInternal_10:
 	call GetArraySize
 	test eax, eax
 	jnz VM_CancelNotifyInternal_20
-	mov dword [ebp+0xc], 0x18000
+	mov dword [ebp+0xc], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov eax, [ebp-0x1c]
 	mov [ebp+0x8], eax
 	add esp, 0x2c
@@ -261,7 +261,7 @@ VM_ArchiveStack:
 	sar eax, 0x3
 	mov [ebp-0x2c], eax
 	lea esi, [eax+eax*4]
-	lea ebx, [esi+0xb]
+	lea ebx, [esi+0xd] ; ANVIL: 32-bit variable ids: stack buffer header is 0xd bytes (was 0xb)
 	mov dword [esp+0x4], 0x1
 	mov [esp], ebx
 	call MT_Alloc
@@ -270,7 +270,7 @@ VM_ArchiveStack:
 	mov edx, [gFs+0x4]
 	mov [ebp-0x24], edx
 	mov eax, [ebp-0x28]
-	mov [eax+0x8], dx
+	mov [eax+0x8], edx ; ANVIL: 32-bit variable ids: localId (was dx)
 	movzx edx, word [ebp-0x2c]
 	mov [eax+0x4], dx
 	mov [eax+0x6], bx
@@ -279,11 +279,11 @@ VM_ArchiveStack:
 	mov [edx], eax
 	mov eax, gScrVarPub
 	mov eax, [eax+0x14]
-	mov [edx+0xa], al
+	mov [edx+0xc], al ; ANVIL: 32-bit variable ids: time (was 0xa)
 	mov eax, [gFs+0x8]
 	shl eax, 0x2
 	sub [gScrVmPub], eax
-	lea eax, [edx+esi+0xb]
+	lea eax, [edx+esi+0xd] ; ANVIL: 32-bit variable ids
 	mov ebx, [ebp-0x2c]
 	test ebx, ebx
 	jz VM_ArchiveStack_10
@@ -362,10 +362,10 @@ VM_TerminateStack:
 	movzx edx, word [ecx+0x4]
 	movzx eax, dx
 	mov [ebp-0x2c], eax
-	movzx esi, word [ecx+0x8]
+	mov esi, [ecx+0x8] ; ANVIL: 32-bit variable ids: localId
 	lea eax, [eax+eax*4]
 	mov ecx, [ebp-0x44]
-	lea ebx, [ecx+eax+0xb]
+	lea ebx, [ecx+eax+0xd] ; ANVIL: 32-bit variable ids
 	test dx, dx
 	jz VM_TerminateStack_10
 	mov edi, [ebp-0x2c]
@@ -432,8 +432,8 @@ VM_TerminateStack_40:
 	mov ecx, [ebp-0x38]
 	mov edx, [ebp-0x44]
 	mov [edx], ecx
-	movzx eax, word [ebp-0x34]
-	mov [edx+0x8], ax
+	mov eax, [ebp-0x34] ; ANVIL: 32-bit variable ids
+	mov [edx+0x8], eax ; ANVIL: 32-bit variable ids
 	lea eax, [edi+0x1]
 	mov [edx+0x4], ax
 	mov dword [ebp-0x1c], 0xa
@@ -473,10 +473,10 @@ VM_TrimStack:
 	movzx edx, word [edx+0x4]
 	movzx ecx, dx
 	mov [ebp-0x2c], ecx
-	movzx edi, word [eax+0x8]
+	mov edi, [eax+0x8] ; ANVIL: 32-bit variable ids
 	lea eax, [ecx+ecx*4]
 	mov ecx, [ebp-0x3c]
-	lea esi, [ecx+eax+0xb]
+	lea esi, [ecx+eax+0xd] ; ANVIL: 32-bit variable ids
 	test dx, dx
 	jz VM_TrimStack_10
 	mov eax, [ebp-0x2c]
@@ -542,14 +542,14 @@ VM_TrimStack_70:
 	pop ebp
 	ret
 VM_TrimStack_50:
-	mov dword [esp+0x4], 0x18001
+	mov dword [esp+0x4], 0x90001 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov eax, [ebp-0x38]
 	mov [esp], eax
 	call RemoveVariable
 	jmp VM_TrimStack_60
 VM_TrimStack_40:
 	mov edx, [ebp-0x3c]
-	mov [edx+0x8], di
+	mov [edx+0x8], edi ; ANVIL: 32-bit variable ids
 	mov eax, [ebp-0x34]
 	add eax, 0x1
 	mov [edx+0x4], ax
@@ -565,7 +565,7 @@ VM_TrimStack_40:
 	mov dword [eax], 0x0
 	mov dword [ebp-0x1c], 0xa
 	mov [ebp-0x20], eax
-	mov dword [esp+0x4], 0x18001
+	mov dword [esp+0x4], 0x90001 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov edx, [ebp-0x38]
 	mov [esp], edx
 	call GetNewVariable
@@ -639,7 +639,7 @@ VM_Notify:
 	mov [ebp-0x90], eax
 	mov [ebp-0x94], edx
 	mov [ebp-0x98], ecx
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], eax
 	call FindVariable
 	test eax, eax
@@ -713,7 +713,7 @@ VM_Notify_170:
 	movzx eax, word [eax+0x4]
 	sub eax, ebx
 	lea eax, [eax+eax*4]
-	lea esi, [esi+eax+0xb]
+	lea esi, [esi+eax+0xd] ; ANVIL: 32-bit variable ids
 	test dl, dl
 	jz VM_Notify_60
 	mov edi, [ebp-0x98]
@@ -851,7 +851,7 @@ VM_Notify_140:
 	mov ecx, [ebp-0x84]
 	lea ecx, [ecx+ecx*4]
 	mov [ebp-0x9c], ecx
-	lea eax, [esi+esi*4+0xb]
+	lea eax, [esi+esi*4+0xd] ; ANVIL: 32-bit variable ids
 	mov [ebp-0x80], eax
 	mov [esp+0x4], eax
 	mov edx, [ebp-0x88]
@@ -864,7 +864,7 @@ VM_Notify_140:
 VM_Notify_220:
 	mov [eax+0x4], si
 	mov edx, [ebp-0x9c]
-	lea ebx, [eax+edx+0xb]
+	lea ebx, [eax+edx+0xd] ; ANVIL: 32-bit variable ids
 	sub esi, [ebp-0x84]
 	mov [ebp-0x48], esi
 	lea esi, [edi+0x8]
@@ -962,11 +962,11 @@ VM_Notify_150:
 	mov edx, [ebp-0x88]
 	mov eax, [edx]
 	mov [ebx], eax
-	movzx eax, word [edx+0x8]
-	mov [ebx+0x8], ax
-	lea edx, [ebx+0xb]
+	mov eax, [edx+0x8] ; ANVIL: 32-bit variable ids
+	mov [ebx+0x8], eax ; ANVIL: 32-bit variable ids
+	lea edx, [ebx+0xd] ; ANVIL: 32-bit variable ids
 	mov eax, [ebp-0x88]
-	add eax, 0xb
+	add eax, 0xd ; ANVIL: 32-bit variable ids
 	mov ecx, [ebp-0x9c]
 	mov [esp+0x8], ecx
 	mov [esp+0x4], eax
@@ -1069,7 +1069,7 @@ VM_Notify_240:
 	mov [esp], eax
 	call GetVariableValueAddress
 	mov edi, [eax]
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], edi
 	call FindVariable
 	mov [esp], eax
@@ -1165,7 +1165,7 @@ VM_Notify_320:
 	call VM_TerminateStack
 	jmp VM_Notify_130
 VM_Notify_290:
-	mov dword [esp+0x4], 0x18001
+	mov dword [esp+0x4], 0x90001 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov edi, [ebp-0x60]
 	mov [esp], edi
 	call FindVariable
@@ -1173,7 +1173,7 @@ VM_Notify_290:
 	call GetVariableValueAddress
 	mov eax, [eax]
 	mov [ebp-0x64], eax
-	mov dword [esp+0x4], 0x18001
+	mov dword [esp+0x4], 0x90001 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], edi
 	call RemoveVariable
 	jmp VM_Notify_330
@@ -2915,7 +2915,7 @@ VM_ExecuteInternal_4030:
 	mov dword [ebp-0x24], 0xa
 	call VM_ArchiveStack
 	mov [ebp-0x28], eax
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov eax, [ebp-0x20]
 	mov [esp], eax
 	call GetVariable
@@ -3023,7 +3023,7 @@ VM_ExecuteInternal_4050:
 	mov [esp], eax
 	call AllocThread
 	mov ebx, eax
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov eax, [gFs+0xc]
 	mov eax, [eax]
 	mov [esp], eax
@@ -5269,7 +5269,7 @@ VM_Resume_100:
 	movzx edx, ax
 	mov [ebp-0x28], edx
 	mov ecx, [ebp-0x2c]
-	add ecx, 0xb
+	add ecx, 0xd ; ANVIL: 32-bit variable ids
 	test ax, ax
 	jnz VM_Resume_20
 	mov edx, gScrVmPub+0x320
@@ -5278,7 +5278,7 @@ VM_Resume_140:
 	mov eax, [ecx]
 	mov [gFs], eax
 	mov [gFs+0xc], edx
-	movzx esi, word [ecx+0x8]
+	mov esi, [ecx+0x8] ; ANVIL: 32-bit variable ids
 	mov [gFs+0x4], esi
 	mov eax, [ebp-0x30]
 	mov [esp], eax
@@ -5353,7 +5353,7 @@ VM_Resume_170:
 	mov eax, gScrVarPub
 	movzx eax, byte [eax+0x14]
 	mov edx, [ebp-0x2c]
-	cmp al, [edx+0xa]
+	cmp al, [edx+0xc] ; ANVIL: 32-bit variable ids
 	jz VM_Resume_90
 	call Sys_Milliseconds
 	mov [gScrVmGlob+0x18], eax
@@ -5396,7 +5396,7 @@ VM_Resume_10:
 VM_Resume_20:
 	mov esi, gScrVmPub+0x32c
 	mov ebx, [ebp-0x2c]
-	add ebx, 0xc
+	add ebx, 0xe ; ANVIL: 32-bit variable ids
 	xor edi, edi
 	jmp VM_Resume_110
 VM_Resume_130:
@@ -6285,7 +6285,6 @@ Scr_ExecThread_10:
 	mov dword [eax+0x4], 0x0
 	sub dword [gScrVmPub+0x10], 0x8
 	sub dword [gScrVmPub+0x18], 0x1
-	movzx ebx, bx
 	mov eax, ebx
 	add esp, 0x10
 	pop ebx
@@ -6299,8 +6298,6 @@ Scr_ExecThread_10:
 Scr_FreeThread:
 	push ebp
 	mov ebp, esp
-	movzx eax, word [ebp+0x8]
-	mov [ebp+0x8], eax
 	pop ebp
 	jmp RemoveRefToObject
 
@@ -6673,7 +6670,7 @@ VM_CancelNotify:
 	mov eax, [ebp+0x8]
 	mov [ebp-0x1c], eax
 	mov esi, [ebp+0xc]
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], eax
 	call FindVariable
 	mov [esp], eax
@@ -8109,7 +8106,7 @@ Scr_CancelNotifyList:
 	sub esp, 0x1c
 	mov edi, [ebp+0x8]
 Scr_CancelNotifyList_50:
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], edi
 	call FindVariable
 	test eax, eax
@@ -8144,7 +8141,7 @@ Scr_CancelNotifyList_40:
 	mov [esp], eax
 	call GetStartLocalId
 	mov ebx, eax
-	mov dword [esp+0x4], 0x18001
+	mov dword [esp+0x4], 0x90001 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], eax
 	call FindVariable
 	test eax, eax
@@ -8154,7 +8151,7 @@ Scr_CancelNotifyList_60:
 	call Scr_KillEndonThread
 	mov [esp], esi
 	call RemoveRefToEmptyObject
-	mov dword [esp+0x4], 0x18000
+	mov dword [esp+0x4], 0x90000 ; ANVIL: 32-bit variable ids: notify list and OBJECT_STACK names follow the object pool
 	mov [esp], edi
 	call FindVariable
 	test eax, eax
@@ -8228,7 +8225,6 @@ Scr_ExecEntThreadNum_10:
 	mov dword [eax+0x4], 0x0
 	sub dword [gScrVmPub+0x10], 0x8
 	sub dword [gScrVmPub+0x18], 0x1
-	movzx ebx, bx
 	mov eax, ebx
 	add esp, 0x10
 	pop ebx

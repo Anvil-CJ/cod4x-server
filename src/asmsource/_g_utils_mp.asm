@@ -1851,7 +1851,6 @@ G_FreeEntityDelay:
 	mov eax, [ebp+0x8]
 	mov [esp], eax
 	call Scr_ExecEntThread
-	movzx eax, ax
 	mov [ebp+0x8], eax
 	leave
 	jmp Scr_FreeThread
