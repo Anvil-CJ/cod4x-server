@@ -87,6 +87,7 @@
 	extern G_TraceCapsule
 	extern G_PlayerEvent
 	extern PM_OnPushedOutOfSolid ; ANVIL: called after PM_GroundTrace pushes a player out of solid.
+	extern PM_OnGroundContact ; ANVIL: called where PM_GroundTrace finds a jump bouncing off a steep slope or an airborne player landing.
 
 ;Exports of bg_pmove:
 	global viewLerp_CrouchStand
@@ -837,6 +838,18 @@ PM_GroundTrace_170:
 	pop ebp
 	ret
 PM_GroundTrace_140:
+	mov dword [esp+0x10], 1 ; ANVIL: PM_OnGroundContact(pm, &trace, start, end, landed). The code after reloads every register it clobbers.
+	lea eax, [ebp-0x30] ; ANVIL
+	mov [esp+0xc], eax ; ANVIL
+	lea eax, [ebp-0x24] ; ANVIL
+	mov [esp+0x8], eax ; ANVIL
+	lea eax, [ebp-0x68] ; ANVIL
+	mov [esp+0x4], eax ; ANVIL
+	mov eax, [ebp-0xa8] ; ANVIL
+	mov [esp], eax ; ANVIL
+	call PM_OnGroundContact ; ANVIL
+	mov esi, [ebp-0xac] ; ANVIL
+	mov eax, [ebp-0x9c] ; ANVIL
 	movss xmm5, dword [esi+0x7c]
 	cvtsi2ss xmm6, dword [eax+0x58]
 	movss xmm3, dword [_data16_80000000]
@@ -997,6 +1010,16 @@ PM_GroundTrace_80:
 	mov [edx+0x34], eax
 	jmp PM_GroundTrace_330
 PM_GroundTrace_130:
+	mov dword [esp+0x10], 0 ; ANVIL: PM_OnGroundContact(pm, &trace, start, end, landed). The code after reloads every register it clobbers.
+	lea eax, [ebp-0x30] ; ANVIL
+	mov [esp+0xc], eax ; ANVIL
+	lea eax, [ebp-0x24] ; ANVIL
+	mov [esp+0x8], eax ; ANVIL
+	lea eax, [ebp-0x68] ; ANVIL
+	mov [esp+0x4], eax ; ANVIL
+	mov eax, [ebp-0xa8] ; ANVIL
+	mov [esp], eax ; ANVIL
+	call PM_OnGroundContact ; ANVIL
 	mov eax, [ebp-0x9c]
 	mov dword [eax+0x70], 0x3ff
 	mov edx, [ebp-0xac]

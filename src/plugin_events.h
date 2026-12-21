@@ -76,6 +76,7 @@ enum PluginEvents{
     PLUGINS_ONPLANENUDGE, // ANVIL: fired by PM_NudgeOffPlane, so a plugin can choose the float steps of the nudge for one player, 0 for stock's.
     PLUGINS_ONTRIGGERFIRED, // ANVIL: fired by G_OnTriggerFired, so a plugin can tell which player fired a trigger by use or damage.
     PLUGINS_ONSCRIPTSLOADED, // ANVIL: fired by Scr_EndLoadScripts, so a plugin can read the field names while they still exist.
+    PLUGINS_ONGROUNDCONTACT, // ANVIL: fired by PM_GroundTrace, so a plugin can tell where a bounce or a landing touched.
     PLUGINS_ITEMCOUNT
 
 };

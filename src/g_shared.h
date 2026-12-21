@@ -624,6 +624,8 @@ void __cdecl ClientEndFrame(struct gentity_s *ent);
 void __cdecl ClientThink_real(struct gentity_s *ent, struct usercmd_s *ucmd);
 int __cdecl G_ClientMoveSpeed(struct gclient_s *client); // ANVIL: g_speed, or what a plugin sets for the client.
 void __cdecl PM_OnPushedOutOfSolid(struct playerState_s *ps, float originZBefore); // ANVIL: fires OnPushedOutOfSolid.
+struct pmove_t; // ANVIL: declared, for PM_OnGroundContact.
+void __cdecl PM_OnGroundContact(struct pmove_t *pm, const struct trace_s *trace, const float *start, const float *end, qboolean landed); // ANVIL: fires OnGroundContact.
 void __cdecl PM_NudgeOffPlane(struct playerState_s *ps, const float *normal, float frameTime); // ANVIL: fires OnPlaneNudge.
 void __cdecl G_PushRocketShooter(struct gentity_s *ent, const float *gunForward); // ANVIL: fires OnRocketPush and pushes the shooter.
 void __cdecl Player_UpdateCursorHints(struct gentity_s *ent); // ANVIL: declared, for Player_UpdateActivateAfterMove.

@@ -51,6 +51,8 @@
 	PCL void OnTriggerFired(int slot, gentity_t *trigger);
 	// ANVIL: as a map's scripts finish compiling, before the engine frees the field names only the compiler held. gScrCompilePub.canonicalStrings then maps each name's script string to the canonical id that names fields.
 	PCL void OnScriptsLoaded();
+	// ANVIL: during the Pmove of the player in slot, bots too, where its ground trace finds a jump meeting ground too steep to stand on (a bounce, landed qfalse) or the player landing on walkable ground from the air (landed qtrue). origin is where the trace's box touched, and mins and maxs the box, crouched or prone as the player is.
+	PCL void OnGroundContact(int slot, qboolean landed, const float *origin, const float *mins, const float *maxs);
 	PCL void OnPreFastRestart();
 	PCL void OnExitLevel();
 	PCL void OnPostFastRestart();

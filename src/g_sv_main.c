@@ -28,6 +28,7 @@
 #include "player.h"
 #include "plugin_handler.h"
 #include "g_shared.h"
+#include "bg_public.h" // ANVIL: for PM_OnGroundContact.
 #include "g_sv_shared.h"
 #include "cmd.h"
 #include "server.h"
@@ -815,6 +816,21 @@ void __cdecl PM_OnPushedOutOfSolid(playerState_t *ps, float originZBefore)
 {
   float liftUnits = ps->origin[2] - originZBefore;
   PHandler_Event(PLUGINS_ONPUSHEDOUTOFSOLID, ps->clientNum, &liftUnits);
+}
+
+// ANVIL: PM_GroundTrace calls it where the ground under a player is too steep to stand on, and where an airborne player lands on walkable ground. It tells a plugin where the box touched: at a bounce, the jump's slope (PMF_JUMPING is cleared just after), and at a landing, the ground. Sliding down a slope after the jump was spent isn't a bounce, so it isn't told.
+#define GROUND_CONTACT_PMF_JUMPING 0x4000
+void __cdecl PM_OnGroundContact(struct pmove_t *pm, const trace_t *trace, const float *start, const float *end, qboolean landed)
+{
+  vec3_t origin;
+  if ( !landed && !(pm->ps->pm_flags & GROUND_CONTACT_PMF_JUMPING) )
+  {
+    return;
+  }
+  origin[0] = start[0] + trace->fraction * (end[0] - start[0]);
+  origin[1] = start[1] + trace->fraction * (end[1] - start[1]);
+  origin[2] = start[2] + trace->fraction * (end[2] - start[2]);
+  PHandler_Event(PLUGINS_ONGROUNDCONTACT, pm->ps->clientNum, landed, origin, pm->mins, pm->maxs);
 }
 
 // ANVIL: PM_SlideMove calls it in place of velocity += normal when a move hits a plane it already hit. Far from the map's center that 1 ups nudge moves the player less than the rounding of the collision code's plane distances, and they stop dead in the air. So the nudge grows to move them PLANE_NUDGE_STEPS float steps of their largest coordinate per frame. Per frame, not per time left in it: the velocity keeps the nudge, so it stays small.
