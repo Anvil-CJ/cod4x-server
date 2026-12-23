@@ -818,11 +818,15 @@ void __cdecl PM_OnPushedOutOfSolid(playerState_t *ps, float originZBefore)
   PHandler_Event(PLUGINS_ONPUSHEDOUTOFSOLID, ps->clientNum, &liftUnits);
 }
 
-// ANVIL: PM_GroundTrace calls it where the ground under a player is too steep to stand on, and where an airborne player lands on walkable ground. It tells a plugin where the box touched: at a bounce, the jump's slope (PMF_JUMPING is cleared just after), and at a landing, the ground. Sliding down a slope after the jump was spent isn't a bounce, so it isn't told.
+// ANVIL: PM_GroundTrace calls it where the ground under a player is too steep to stand on, and where an airborne player lands on walkable ground. It tells a plugin where the box touched: at a bounce, the jump's slope (PMF_JUMPING is cleared just after), and at a landing, the ground. Sliding down a slope after the jump was spent isn't a bounce, so only OnSteepGround tells it.
 #define GROUND_CONTACT_PMF_JUMPING 0x4000
 void __cdecl PM_OnGroundContact(struct pmove_t *pm, const trace_t *trace, const float *start, const float *end, qboolean landed)
 {
   vec3_t origin;
+  if ( !landed )
+  {
+    PHandler_Event(PLUGINS_ONSTEEPGROUND, pm->ps->clientNum);
+  }
   if ( !landed && !(pm->ps->pm_flags & GROUND_CONTACT_PMF_JUMPING) )
   {
     return;

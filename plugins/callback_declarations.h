@@ -53,6 +53,8 @@
 	PCL void OnScriptsLoaded();
 	// ANVIL: during the Pmove of the player in slot, bots too, where its ground trace finds a jump meeting ground too steep to stand on (a bounce, landed qfalse) or the player landing on walkable ground from the air (landed qtrue). origin is where the trace's box touched, and mins and maxs the box, crouched or prone as the player is.
 	PCL void OnGroundContact(int slot, qboolean landed, const float *origin, const float *mins, const float *maxs);
+	// ANVIL: during the Pmove of the player in slot, bots too, each time its ground trace meets ground too steep to stand on: every step of a slide, and a bounce, just before its OnGroundContact.
+	PCL void OnSteepGround(int slot);
 	PCL void OnPreFastRestart();
 	PCL void OnExitLevel();
 	PCL void OnPostFastRestart();
