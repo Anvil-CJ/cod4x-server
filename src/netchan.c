@@ -32,6 +32,7 @@
 #include "plugin_handler.h"
 #include "net_game_conf.h"
 #include "sha.h"
+#include "net_qport.h" // ANVIL: for Netchan_Init.
 
 #include <string.h>
 #include <stdarg.h>
@@ -84,7 +85,7 @@ Netchan_Init
 */
 void Netchan_Init( int port ) {
 
-	port &= 0xffff;
+	port = NetQport_FromRandom( port ); // ANVIL: was port &= 0xffff, whose 0 is fatal below.
 	showpackets = Cvar_RegisterBool( "showpackets", qfalse, CVAR_TEMP, "Show all sent and received packets");
 	showdrop = Cvar_RegisterBool( "showdrop", qfalse, CVAR_TEMP, "Show dropped packets");
 	qport = Cvar_RegisterInt( "net_qport", port, 1, 65535, CVAR_INIT, "The net_chan qport" );
