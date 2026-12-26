@@ -158,6 +158,11 @@ Sys_SigHandler
 */
 void Sys_SigHandler( int signal, struct sigcontext ctx )
 {
+	// ANVIL: a stop signal can land while the code holds a lock the shutdown needs, so Com_Frame quits for it
+	if( ( signal == SIGTERM || signal == SIGINT || signal == SIGHUP || signal == SIGQUIT ) && Sys_NoteStopSignal( signal ) )
+	{
+		return;
+	}
 	Com_StopRedirect(); // ANVIL: a crash in a chat command would send its report to the player instead of the log.
 	if( signal == SIGSEGV || signal == SIGTRAP || signal == SIGBUS || signal == SIGIOT || signal == SIGILL || signal == SIGFPE )
 	{

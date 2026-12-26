@@ -81,6 +81,8 @@ void Sys_FreeFileList( char **list );
 const char* Sys_GetUsername();
 void Sys_SetExitCmdline(const char *);
 void Sys_DoSignalAction(int signal, const char *);
+qboolean Sys_NoteStopSignal(int signal); // ANVIL
+void Sys_QuitForStopSignal(void); // ANVIL
 void Sys_SetExeFile(const char *);
 void Sys_SetExeFileShort(const char *);
 int Sys_Main(char* commandLine);

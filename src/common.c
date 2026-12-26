@@ -860,6 +860,7 @@ __optimize3 void Com_Frame( void ) {
 	// mess with msec if needed
 	usec = Com_ModifyUsec(usec);
 
+	Sys_QuitForStopSignal(); // ANVIL
 	Cbuf_Execute ( );
 	//
 	// server side

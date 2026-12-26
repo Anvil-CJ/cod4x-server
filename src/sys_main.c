@@ -239,6 +239,34 @@ const char* Sys_GetCommandline( void )
 }
 
 
+// ANVIL: the first stop signal, for Com_Frame to quit for
+static volatile int stopsignal = 0;
+static volatile qboolean isquittingforsignal = qfalse;
+
+// ANVIL: false for a second one before the server quits: its frame may never end, so the handler shuts it down
+qboolean Sys_NoteStopSignal( int signal )
+{
+	if( stopsignal )
+	{
+		return isquittingforsignal;
+	}
+	stopsignal = signal;
+	return qtrue;
+}
+
+// ANVIL: quits as the quit command does if a stop signal came, between frames
+void Sys_QuitForStopSignal( void )
+{
+	if( !stopsignal )
+	{
+		return;
+	}
+	isquittingforsignal = qtrue;
+	Com_Printf(CON_CHANNEL_SYSTEM, "Received stop signal %d\n", stopsignal);
+	Sys_BeginShutdownWatchdog();
+	Com_Quit_f();
+}
+
 /*
 =================
 Sys_DoSignalAction
