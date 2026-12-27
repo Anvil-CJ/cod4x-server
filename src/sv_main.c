@@ -99,6 +99,7 @@ cvar_t	*g_motd;
 cvar_t	*sv_modStats;
 cvar_t	*sv_authorizemode;
 cvar_t	*sv_showasranked;
+cvar_t	*sv_browserMapname; // ANVIL: see SVC_Info
 cvar_t	*sv_statusfile;
 cvar_t	*g_friendlyPlayerCanBlock;
 cvar_t	*g_FFAPlayerCanBlock;
@@ -866,7 +867,8 @@ __optimize3 __regparm1 void SVC_Info( netadr_t *from ) {
     Info_SetValueForKey(infostring, "protocol", "6");
     Info_SetValueForKey( infostring, "hostname", sv_hostname->string );
 
-    Info_SetValueForKey( infostring, "mapname", sv_mapname->string );
+    // ANVIL: a mod can give the game's server browser its own text for the map. getstatus keeps the map's name.
+    Info_SetValueForKey( infostring, "mapname", sv_browserMapname->string[0] ? sv_browserMapname->string : sv_mapname->string );
     Info_SetValueForKey( infostring, "clients", va("%i", count) );
     Info_SetValueForKey( infostring, "g_humanplayers", va("%i", humans));
     Info_SetValueForKey( infostring, "sv_maxclients", va("%i", sv_maxclients->integer - sv_privateClients->integer ) );
@@ -3089,6 +3091,7 @@ void SV_InitCvarsOnce(void){
     sv_modStats = Cvar_RegisterBool("ModStats", qtrue, 0, "Flag whether to use stats of mod (when running a mod) or to use stats of the Cod4 coregame");
     sv_authorizemode = Cvar_RegisterInt("sv_authorizemode", 1, -1, 1, CVAR_ARCHIVE, "How to authorize clients, 0=acceptall(No GUIDs) 1=accept no one with invalid GUID");
     sv_showasranked = Cvar_RegisterBool("sv_showasranked", qfalse, 0, "List the server in serverlist of ranked servers even when it is modded");
+    sv_browserMapname = Cvar_RegisterString("sv_browserMapname", "", 0, "What the server browser gets as the map, empty for the map's name. Each new map empties it");
     sv_statusfile = Cvar_RegisterString("sv_statusfilename", "serverstatus.xml", CVAR_ARCHIVE, "Filename to write serverstatus to disk");
     g_mapstarttime = Cvar_RegisterString("g_mapStartTime", "", CVAR_SERVERINFO | CVAR_ROM, "Time when current map has started");
     g_friendlyPlayerCanBlock = Cvar_RegisterBool("g_friendlyPlayerCanBlock", qfalse, 0, "Flag whether friendly players can block each other");
@@ -4839,6 +4842,7 @@ void SV_SpawnServer(const char *mapname)
     Sys_SleepUSec(250000);
   }
   Cvar_SetStringByName("mapname", mapname);
+  Cvar_SetString(sv_browserMapname, ""); // ANVIL
 #ifndef DEDICATEDONLY
   CL_MapLoading();
   CL_ShutdownAll();
