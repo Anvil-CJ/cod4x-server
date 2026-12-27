@@ -69,6 +69,7 @@ cvar_t	*sv_minPing;
 cvar_t	*sv_maxPing;
 cvar_t	*sv_queryIgnoreMegs;
 cvar_t	*sv_queryIgnoreTime;
+cvar_t	*sv_infoIgnoreTime; // ANVIL: see SVC_Info
 cvar_t	*sv_privatePassword;		// password for the privateClient slots
 cvar_t	*sv_allowDownload;
 cvar_t	*sv_wwwDownload;
@@ -821,7 +822,8 @@ __optimize3 __regparm1 void SVC_Info( netadr_t *from ) {
 
 
     // Prevent using getstatus as an amplifier
-    if ( SVC_RateLimitAddress( from, 4, sv_queryIgnoreTime->integer*1000 )) {
+    // ANVIL: getinfo has its own time, so a mod can answer the server browser more often without speeding up the far bigger getstatus.
+    if ( SVC_RateLimitAddress( from, 4, sv_infoIgnoreTime->integer*1000 )) {
     //	Com_Printf(CON_CHANNEL_SERVER, "SVC_Info: rate limit from %s exceeded, dropping request\n", NET_AdrToString( *from ) );
         return;
     }
@@ -3056,6 +3058,7 @@ void SV_InitCvarsOnce(void){
     sv_maxPing = Cvar_RegisterInt("sv_maxPing", 0, 0, 1000, 5, "Maximum allowed ping on the server");
     sv_queryIgnoreMegs = Cvar_RegisterInt("sv_queryIgnoreMegs", 1, 0, 32, 0x11, "Number of megabytes of RAM to allocate for the querylimit IP-blacklist. 0 disables this feature");
     sv_queryIgnoreTime = Cvar_RegisterInt("sv_queryIgnoreTime", 2000, 100, 100000, 1, "How much milliseconds have to pass until another two queries are allowed");
+    sv_infoIgnoreTime = Cvar_RegisterInt("sv_infoIgnoreTime", 2000, 100, 100000, 1, "How many milliseconds have to pass until an address gets another answer to getinfo"); // ANVIL
     Cvar_RegisterBool("sv_disableClientConsole", qfalse, 4, "Disallow remote clients from accessing the client console");
 
     sv_privatePassword = Cvar_RegisterString("sv_privatePassword", "", 0, "Password for the private client slots");
