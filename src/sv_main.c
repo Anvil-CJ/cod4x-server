@@ -4685,7 +4685,8 @@ void SV_Startup( void ) {
     }
 */
     svs.numSnapshotEntities = 0x2A000;
-    svs.numSnapshotClients = 32 * sv_maxclients->integer * sv_maxclients->integer;
+    // ANVIL: room for the extra player of PLUGINS_ONSNAPSHOTEXTRAPLAYER, who needs a free client number.
+    svs.numSnapshotClients = 32 * sv_maxclients->integer * (sv_maxclients->integer < MAX_CLIENTS ? sv_maxclients->integer + 1 : MAX_CLIENTS);
     svs.initialized = qtrue;
 
     //1st OOBProfilepacket would get time = svs.time

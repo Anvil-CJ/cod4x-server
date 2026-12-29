@@ -876,6 +876,29 @@ static cachedSnapshot_t *SV_GetCachedSnapshot(int *pArchiveTime)
   return NULL;
 }
 
+// ANVIL: added. The next entity of the client's snapshot.
+static void SV_AddEntityStateToFrame( clientSnapshot_t *frame, const entityState_t *state )
+{
+	svs.snapshotEntities[svs.nextSnapshotEntities % svs.numSnapshotEntities] = *state;
+	svs.nextSnapshotEntities++;
+	// this should never hit, map should always be restarted first in SV_Frame
+	if ( svs.nextSnapshotEntities >= 0x7FFFFFFE ) {
+		Com_Error( ERR_FATAL, "svs.nextSnapshotEntities wrapped" );
+	}
+	frame->num_entities++;
+}
+
+// ANVIL: added. Asks the plugins for a player only this client sees. The number has to be one no client has.
+static qboolean SV_GetExtraPlayer( client_t *client, entityState_t *entity, clientState_t *state )
+{
+	qboolean isAdded = qfalse;
+
+	memset( entity, 0, sizeof( *entity ) );
+	memset( state, 0, sizeof( *state ) );
+	PHandler_Event( PLUGINS_ONSNAPSHOTEXTRAPLAYER, client, entity, state, &isAdded );
+	return isAdded && entity->number >= sv_maxclients->integer && entity->number < MAX_CLIENTS && state->clientIndex == entity->number;
+}
+
 /*
 =============
 SV_BuildClientSnapshot
@@ -907,6 +930,9 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	int							archiveTime;
 	cachedSnapshot_t			*cachedSnap;
 	client_t					*snapClient;
+	entityState_t				extraEntity; // ANVIL: of PLUGINS_ONSNAPSHOTEXTRAPLAYER, with the next two.
+	clientState_t				extraClient;
+	qboolean					hasExtraPlayer;
 
 	// this is the frame we are creating
 	frame = &client->frames[ client->netchan.outgoingSequence & PACKET_MASK ];
@@ -1025,8 +1051,16 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	// may include portal entities that merge other viewpoints
 	SV_AddEntitiesVisibleFromPoint( org, clientNum, &entityNumbers );
 
+	hasExtraPlayer = SV_GetExtraPlayer( client, &extraEntity, &extraClient ); // ANVIL:
+	qboolean isExtraEntityWaiting = hasExtraPlayer && entityNumbers.numSnapshotEntities < MAX_SNAPSHOT_ENTITIES; // ANVIL:
+
 	// copy the entity states out
 	for ( i = 0 ; i < entityNumbers.numSnapshotEntities ; i++ ) {
+		// ANVIL: the client reads the entities in the order of their numbers.
+		if ( isExtraEntityWaiting && entityNumbers.snapshotEntities[i] > extraEntity.number ) {
+			SV_AddEntityStateToFrame( frame, &extraEntity );
+			isExtraEntityWaiting = qfalse;
+		}
 		ent = SV_GentityNum( entityNumbers.snapshotEntities[i] );
 		entState = &svs.snapshotEntities[svs.nextSnapshotEntities % svs.numSnapshotEntities];
 		*entState = ent->s;
@@ -1036,6 +1070,9 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 			Com_Error( ERR_FATAL, "svs.nextSnapshotEntities wrapped" );
 		}
 		frame->num_entities++;
+	}
+	if ( isExtraEntityWaiting ) { // ANVIL:
+		SV_AddEntityStateToFrame( frame, &extraEntity );
 	}
 
 
@@ -1062,6 +1099,11 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 		if ( svs.nextSnapshotClients >= 0x7FFFFFFE ) {
 			Com_Error( ERR_FATAL, "svs.nextSnapshotClients wrapped" );
 		}
+		frame->num_clients++;
+	}
+	if ( hasExtraPlayer ) { // ANVIL: its number is above every client's, so it goes last.
+		svs.snapshotClients[svs.nextSnapshotClients % svs.numSnapshotClients] = extraClient;
+		svs.nextSnapshotClients++;
 		frame->num_clients++;
 	}
 
