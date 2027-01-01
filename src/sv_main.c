@@ -3254,8 +3254,12 @@ int SV_GetModelConfigstringIndex(int num)
 
 void SV_UpdateClientConfigInfo(client_t* cl)
 {
-    ++svs.configDataSequence;
-    svs.changedConfigData[svs.configDataSequence % MAX_CONFIGDATACACHE] = cl - svs.clients;
+    int i;
+
+    for(i = 0; i < MAX_CLIENTS; ++i) // ANVIL: each client has their own numbers.
+    {
+        ClientNames_OnChanged(&svs.clientNames[i], cl - svs.clients);
+    }
 }
 
 typedef struct{
@@ -3329,7 +3333,7 @@ void SV_WriteGameState( msg_t* msg, client_t* cl ) {
         {
             continue;
         }
-        SV_WriteClientConfigInfo(msg, cl, -1);
+        SV_WriteClientConfigInfo(msg, cl, cl->name, -1);
     }
 
     //MSG_WriteByte( msg, svc_configdata );

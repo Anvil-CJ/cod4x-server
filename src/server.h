@@ -39,6 +39,7 @@
 #include "net_game_conf.h"
 
 #include "net_reliabletransport.h"
+#include "client_names.h" // ANVIL:
 #include "cm_public.h"
 
 #include <time.h>
@@ -295,7 +296,6 @@ typedef struct{
 }banlist_t;
 
 #define MAX_SNAPSHOT_ENTITIES	1024
-#define MAX_CONFIGDATACACHE 4096
 #define NUM_ARCHIVED_FRAMES 1200
 
 typedef struct {//0x8c51780
@@ -350,8 +350,7 @@ typedef struct {//0x8c51780
 	unsigned int	frameNextTenSeconds;
 	connectqueue_t	connectqueue[11];
 	//An array which contains a part of the update history for configdata
-	int				changedConfigData[MAX_CONFIGDATACACHE];
-	int				configDataSequence;
+	clientNames_t	clientNames[MAX_CLIENTS]; // ANVIL: one for each client.
 	char			commandWhitelistBuf[1024];
 	char			sysrestartmessage[1024];
 	bool			isIdleHost;
@@ -834,7 +833,7 @@ void SV_GenerateServerId( );
 qboolean SV_RequestStats(client_t* client);
 void SV_GetUsername(int clientNum, char* name, int maxlen);
 void SV_CalculateChecksums();
-void SV_WriteClientConfigInfo( msg_t* msg, client_t* cl, int messageNum );
+void SV_WriteClientConfigInfo( msg_t* msg, client_t* cl, const char* name, int messageNum ); // ANVIL: name
 void SV_UpdateClientConfigInfo(client_t* cl);
 void SV_ScreenshotClient(client_t* cl, const char* name);
 void SV_ScreenshotArrived(client_t* cl, const char* filename);

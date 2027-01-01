@@ -269,7 +269,7 @@ void SV_RecordClient( client_t* cl, char* basename ) {
 
 	SV_WriteGameState(&msg, cl);
 
-	MSG_WriteLong( &msg, svs.configDataSequence );
+	MSG_WriteLong( &msg, svs.clientNames[cl - svs.clients].sequence ); // ANVIL: their own.
 	// write the client num
 	MSG_WriteLong( &msg, cl - svs.clients );
 	// write the checksum feed

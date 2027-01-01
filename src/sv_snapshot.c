@@ -337,7 +337,7 @@ __cdecl void SV_WriteSnapshotToClient(client_t* client, msg_t* msg){
 }
 
 
-void SV_WriteClientConfigInfo( msg_t* msg, client_t* cl, int messageNum )
+void SV_WriteClientConfigInfo( msg_t* msg, client_t* cl, const char* name, int messageNum ) // ANVIL: name
 {
 	//cl: client about which we write updates
 	MSG_WriteByte( msg, svc_configclient );
@@ -346,7 +346,7 @@ void SV_WriteClientConfigInfo( msg_t* msg, client_t* cl, int messageNum )
 		MSG_WriteLong(msg, messageNum);
 	}
 	MSG_WriteByte( msg, cl - svs.clients );
-	MSG_WriteString( msg, cl->name );
+	MSG_WriteString( msg, name );
 	MSG_WriteString( msg, cl->clantag );
 }
 
@@ -355,6 +355,7 @@ void SV_UpdateConfigData(client_t* cl, msg_t* msg)
 {
 	int i;
 	unsigned int index;
+	const clientNames_t* names = &svs.clientNames[cl - svs.clients]; // ANVIL: instead of numbers shared by all clients.
 
 	if(cl->gamestateSent < 2)
 	{
@@ -362,25 +363,25 @@ void SV_UpdateConfigData(client_t* cl, msg_t* msg)
 	}
 
 	//cl: client to whom we write updates
-	if(svs.configDataSequence - MAX_CONFIGDATACACHE >= cl->configDataAcknowledge)
+	if(names->sequence - MAX_CONFIGDATACACHE >= cl->configDataAcknowledge)
 	{
 		cl->delayDropMsg = "svs.configDataSequence - MAX_CONFIGDATACACHE >= cl->configDataAcknowledge";
 		return;
 	}
 
-	if(svs.configDataSequence < cl->configDataAcknowledge)
+	if(names->sequence < cl->configDataAcknowledge)
 	{
 		cl->delayDropMsg = "svs.configDataSequence < cl->configDataAcknowledge";
 		return;
 	}
-	for(i = cl->configDataAcknowledge +1; i <= svs.configDataSequence; ++i)
+	for(i = cl->configDataAcknowledge +1; i <= names->sequence; ++i)
 	{
-	//	Com_Printf(CON_CHANNEL_SERVER,"Write Data: %d, Sequence %d\n", i, svs.configDataSequence);
-		index = svs.changedConfigData[i % MAX_CONFIGDATACACHE];
+	//	Com_Printf(CON_CHANNEL_SERVER,"Write Data: %d, Sequence %d\n", i, names->sequence);
+		index = names->changed[i % MAX_CONFIGDATACACHE];
 
 		if(index < 64)
 		{
-			SV_WriteClientConfigInfo( msg, &svs.clients[index], i );
+			SV_WriteClientConfigInfo( msg, &svs.clients[index], ClientNames_NameOf( names, index, svs.clients[index].name ), i );
 		}
 	}
 
@@ -933,7 +934,8 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	entityState_t				extraEntity; // ANVIL: of PLUGINS_ONSNAPSHOTEXTRAPLAYER, with the next two.
 	clientState_t				extraClient;
 	qboolean					hasExtraPlayer;
-	int							namedClientNum = -1; // ANVIL: of PLUGINS_ONSNAPSHOTNAMEDPLAYER.
+	int							namedClientNum = -1; // ANVIL: of PLUGINS_ONSNAPSHOTNAMEDPLAYER, with the next one.
+	char						namedClientName[SHOWN_NAME_BYTES] = "";
 
 	// this is the frame we are creating
 	frame = &client->frames[ client->netchan.outgoingSequence & PACKET_MASK ];
@@ -1077,7 +1079,11 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	}
 
 
-	PHandler_Event( PLUGINS_ONSNAPSHOTNAMEDPLAYER, client, &frame->ps, &namedClientNum ); // ANVIL:
+	PHandler_Event( PLUGINS_ONSNAPSHOTNAMEDPLAYER, client, &frame->ps, &namedClientNum, namedClientName ); // ANVIL:
+	if ( namedClientNum < 0 || namedClientNum >= sv_maxclients->integer ) {
+		namedClientNum = -1;
+	}
+	ClientNames_Show( &svs.clientNames[client - svs.clients], client->configDataAcknowledge, namedClientNum, namedClientName, namedClientNum < 0 ? "" : svs.clients[namedClientNum].name, svs.time );
 
 	// copy the client states out
 	for ( snapClient = svs.clients, i = 0 ; i < sv_maxclients->integer ; i++, snapClient++ )

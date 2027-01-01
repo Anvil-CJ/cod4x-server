@@ -1809,8 +1809,9 @@ void SV_SendClientGameState( client_t *client ) {
 	MSG_WriteLong(&msg, svc_gamestate);
 	// send the gamestate
 	SV_WriteGameState(&msg, client);
+	ClientNames_OnGamestate( &svs.clientNames[client - svs.clients] ); // ANVIL:
 
-	MSG_WriteLong( &msg, svs.configDataSequence );
+	MSG_WriteLong( &msg, svs.clientNames[client - svs.clients].sequence ); // ANVIL: their own.
 
 	MSG_WriteLong( &msg, client - svs.clients );
 
@@ -1828,9 +1829,9 @@ void SV_SendClientGameState( client_t *client ) {
 	SV_GetServerStaticHeader();
 
 	//Gamestate contains all the config updates. So we acknowledge here all old messages
-	client->configDataAcknowledge = svs.configDataSequence;
+	client->configDataAcknowledge = svs.clientNames[client - svs.clients].sequence; // ANVIL: their own.
 
-//	Com_DPrintf(CON_CHANNEL_SERVER,"configDataAcknowledge is now %d and configDataSequence is now %d\n", client->configDataAcknowledge, svs.configDataSequence);
+//	Com_DPrintf(CON_CHANNEL_SERVER,"configDataAcknowledge is now %d and configDataSequence is now %d\n", client->configDataAcknowledge, svs.clientNames[client - svs.clients].sequence);
 
 	client->gamestateSent = 1;
 }
