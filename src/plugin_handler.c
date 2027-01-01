@@ -93,7 +93,8 @@ char PHandler_Events[PLUGINS_ITEMCOUNT][32]={
     "OnScriptsLoaded", // ANVIL: name of PLUGINS_ONSCRIPTSLOADED.
     "OnGroundContact", // ANVIL: name of PLUGINS_ONGROUNDCONTACT.
     "OnSteepGround", // ANVIL: name of PLUGINS_ONSTEEPGROUND.
-    "OnSnapshotExtraPlayer" // ANVIL: name of PLUGINS_ONSNAPSHOTEXTRAPLAYER.
+    "OnSnapshotExtraPlayer", // ANVIL: name of PLUGINS_ONSNAPSHOTEXTRAPLAYER.
+    "OnSnapshotNamedPlayer" // ANVIL: name of PLUGINS_ONSNAPSHOTNAMEDPLAYER.
 };
 
 void PHandler_Init() // Initialize the Plugin Handler's data structures and add commands

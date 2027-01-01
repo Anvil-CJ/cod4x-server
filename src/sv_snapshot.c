@@ -933,6 +933,7 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	entityState_t				extraEntity; // ANVIL: of PLUGINS_ONSNAPSHOTEXTRAPLAYER, with the next two.
 	clientState_t				extraClient;
 	qboolean					hasExtraPlayer;
+	int							namedClientNum = -1; // ANVIL: of PLUGINS_ONSNAPSHOTNAMEDPLAYER.
 
 	// this is the frame we are creating
 	frame = &client->frames[ client->netchan.outgoingSequence & PACKET_MASK ];
@@ -1076,6 +1077,8 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	}
 
 
+	PHandler_Event( PLUGINS_ONSNAPSHOTNAMEDPLAYER, client, &frame->ps, &namedClientNum ); // ANVIL:
+
 	// copy the client states out
 	for ( snapClient = svs.clients, i = 0 ; i < sv_maxclients->integer ; i++, snapClient++ )
 	{
@@ -1093,6 +1096,10 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 
 		clientState = &svs.snapshotClients[svs.nextSnapshotClients % svs.numSnapshotClients];
 		*clientState = *clientStateSource;
+		// ANVIL: the game draws the names of the viewed player's team mates, and team "none" has none. Only this client's copy changes.
+		if ( namedClientNum >= 0 && ( i == namedClientNum || i == clientNum ) && clientState->team == TEAM_FREE ) {
+			clientState->team = TEAM_BLUE;
+		}
 
 		svs.nextSnapshotClients++;
 		// this should never hit, map should always be restarted first in SV_Frame

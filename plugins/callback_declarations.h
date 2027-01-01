@@ -41,6 +41,8 @@
 	PCL void OnSnapshotPlayerState(client_t* client, playerState_t* ps);
 	// ANVIL: after that, for a snapshot of the live game. Setting isAdded to qtrue shows this client, and no other, a player who isn't on the server: entity and state, zeroed before the call, with one client number in entity->number and state->clientIndex, from sv_maxclients to 63. Any other number is ignored.
 	PCL void OnSnapshotExtraPlayer(client_t* client, entityState_t* entity, clientState_t* state, qboolean* isAdded);
+	// ANVIL: after that, for a snapshot of the live game. Setting namedClientNum, -1 before the call, to another client number makes this client's game draw that player's name over their head, where it sees them. state is the player state this client is sent.
+	PCL void OnSnapshotNamedPlayer(client_t* client, const playerState_t* state, int* namedClientNum);
 	// ANVIL: before the menu response the client in slot sent is notified to scripts. Setting isTaken to qtrue keeps the engine from notifying it.
 	PCL void OnMenuResponse(int slot, const char* menu, const char* response, qboolean *isTaken);
 	// ANVIL: as ClientThink_real sets the move speed of the client in slot from g_speed, just before its Pmove, bots too. The plugin may change speed.

@@ -79,6 +79,7 @@ enum PluginEvents{
     PLUGINS_ONGROUNDCONTACT, // ANVIL: fired by PM_GroundTrace, so a plugin can tell where a bounce or a landing touched.
     PLUGINS_ONSTEEPGROUND, // ANVIL: fired by PM_GroundTrace, so a plugin can tell sliding.
     PLUGINS_ONSNAPSHOTEXTRAPLAYER, // ANVIL: fired by SV_BuildClientSnapshot, so a plugin can show one client a player who isn't on the server.
+    PLUGINS_ONSNAPSHOTNAMEDPLAYER, // ANVIL: fired by SV_BuildClientSnapshot, so a plugin can show one client a player's name over their head.
     PLUGINS_ITEMCOUNT
 
 };
